@@ -23,9 +23,9 @@ cena({id:'reproducao',nome:'Reprodução humana',passos:7,
    <div class="a painel" style="left:0;top:42px;width:608px;height:176px">
     <img class="a" src="img/r0.webp" alt="Logo CrioBrasil Concierge" style="left:35px;top:18px;width:159px;height:51px">
     <img class="a" src="img/r1.webp" alt="Logo Pro-Seed Banco de Sêmen" style="left:250px;top:10px;width:109px;height:67px">
-    <img class="a" src="img/r2.webp" alt="Logo Origen Rio Medicina Reprodutiva" style="left:450px;top:10px;width:86px;height:67px">
+    <img class="a" src="img/r2.webp" alt="Logo Huntington, Eugin Group" style="left:414px;top:18px;width:159px;height:51px">
     <img class="a" src="img/r3.webp" alt="Logo Ovum" style="left:35px;top:112px;width:159px;height:41px">
-    <img class="a" src="img/r4.webp" alt="Logo Centro de Criogenia Brasil" style="left:253px;top:98px;width:102px;height:67px">
+    <img class="a" src="img/r4.webp" alt="Logo Gerar in Vitro Reprodução Assistida" style="left:259px;top:84px;width:90px;height:86px">
     <img class="a" src="img/r5.webp" alt="Logo Sonhar+ Banco de Óvulos" style="left:421px;top:104px;width:145px;height:57px"></div></div>`,
  css:CSS+`.etapas button{padding:0 8px}.norma{display:block;margin-top:20px;font-size:28px;font-weight:600;color:var(--AM)}.painel{background:var(--LU);border-radius:8px}.painel img{object-fit:contain}
   .teste,.corte,.graf{visibility:hidden}.graf{cursor:ew-resize}.graf svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.graf text{fill:var(--LU2);font-size:24px}.graf .gn{font-size:34px;font-weight:650;fill:var(--LU);font-stretch:112%}.graf .gt{fill:var(--AP)}
@@ -33,17 +33,17 @@ cena({id:'reproducao',nome:'Reprodução humana',passos:7,
   .gval{position:absolute;left:0;top:0;width:164px;height:50px;border-radius:8px;background:var(--LU);color:var(--NO);font-size:30px;line-height:50px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}.auto b{display:flex;justify-content:space-between;font-size:26px;line-height:1.3;font-weight:600}
   .auto i{display:block;height:13px;margin-top:12px;border-radius:7px;background:rgba(255,241,210,.16);overflow:hidden}.auto u{display:block;height:13px;border-radius:7px;background:var(--AM);transform-origin:0 50%}`,
  ...etapas({
-  importa:()=>import('../modelos/cilindro.js'),alt:'Cilindro de nitrogênio dry shipper em 3D, com a logo da Biologística, o datalogger em cima da tampa e as amostras no vapor. −160 °C ou mais frio, média de −178 °C nos transportes. 24 horas de preparo para chegar à autonomia máxima. Sempre em pé, sem raio X. Arraste para girar.',
+  importa:()=>import('../modelos/cilindro.js'),alt:'Cilindro de nitrogênio dry shipper em 3D, com a logo da Biologística, o datalogger em cima da tampa e as amostras no vapor. Nitrogênio a −196 °C, média de −178 °C no vapor durante os transportes. 24 horas de preparo para chegar à autonomia máxima. Sempre em pé, sem raio X. Arraste para girar.',
   titulo:'O frio<br>viaja junto.',frase:'Embriões, células germinativas e <span style="white-space:nowrap">células-tronco</span> em vapor de nitrogênio.',
   passos:[{nome:'Fechado'},
    {nome:'Case',h:'Travado e<br>identificado.',p:'O case cogumelo protege o cilindro e avisa por fora: material humano, sem raio X.',m:[['Travas','seguram a tampa na viagem','trava'],['Placa de aviso','vai do lado de fora','placa']]},
    {nome:'Datalogger',h:'Vigiado<br>grau a grau.',p:'O datalogger vai entre o cilindro e o case e grava a temperatura da viagem inteira.<span class="norma">Transporte conforme a RDC 771/2022 da ANVISA.</span>',m:[['Datalogger','grava a temperatura','logger'],['Fio do sensor','leva até dentro do cilindro','fio']]},
    {nome:'Cilindro',h:'Vácuo entre<br>duas paredes.',p:'O vácuo segura o calor do lado de fora.',m:[['Tampa','fecha a boca do cilindro','tampa'],['Casco','parede dupla com vácuo','casco']]},
    {nome:'Por dentro',h:'Frio sem<br>líquido solto.',p:'O nitrogênio fica preso no absorvente. As amostras viajam no vapor.',m:[['Rolha isolante','presa na tampa','rolha'],['Vácuo','entre as duas paredes','vacuo'],['Absorvente','guarda o nitrogênio','absorvente']]},
-   {nome:'Amostras',h:'−160 °C ou<br>mais frio.',p:'Média de −178 °C nos transportes, com 24 horas de preparo antes da viagem.',m:[['Amostras','em palhetas, dentro da caneca','palhetas'],['Vapor de nitrogênio','mantém o frio','boca']]},
+   {nome:'Amostras',h:'Nitrogênio<br>a −196 °C.',p:'As amostras viajam no vapor, com média de −178 °C nos transportes e 24 horas de preparo.',m:[['Amostras','em palhetas, dentro da caneca','palhetas'],['Vapor de nitrogênio','mantém o frio','boca']]},
    {nome:'Sempre em pé',h:'Sempre<br>em pé.',p:EMPE},
    {nome:'Temperatura',h:'Gravada do<br>início ao fim.',p:'O datalogger registra a temperatura antes, durante e depois do transporte.'}],
-  geral:{p:5,m:[['Datalogger','Temperatura gravada antes, durante e depois','logger'],['−160 °C ou mais frio','Média de −178 °C nos transportes','boca'],['24 horas de preparo','Para chegar à autonomia máxima','absorvente'],['Sempre em pé, sem raio X','Case travado e aviso por fora','casco']]},
+  geral:{p:5,m:[['Datalogger','Temperatura gravada antes, durante e depois','logger'],['Nitrogênio a −196 °C','Média de −178 °C no vapor, em transporte','boca'],['24 horas de preparo','Para chegar à autonomia máxima','absorvente'],['Sempre em pé, sem raio X','Case travado e aviso por fora','casco']]},
   dicaSome:true,escurece:[2,7],larg:{etapa:336,geral:465},lim:(n,geral)=>geral||n===4||n===5?866:914,
   espera:'<img src="modelos/cilindro.webp" alt="" style="left:0;top:0;width:1920px;height:1080px">',
   reserva:'<img src="img/cil3d.webp" alt="Cilindro de nitrogênio aberto em corte, com as amostras saindo do vapor" style="left:0;top:0;width:1920px;height:1080px;clip-path:inset(0 0 92px 0);-webkit-mask-image:linear-gradient(90deg,transparent 850px,#000 900px);mask-image:linear-gradient(90deg,transparent 850px,#000 900px)">',
