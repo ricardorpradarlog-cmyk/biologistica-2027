@@ -1,7 +1,7 @@
 /* som.js: música de fundo. Começa no primeiro clique (o navegador não deixa tocar antes), repete durante toda a apresentação e a pessoa liga e desliga no botão ou na tecla S.
    Trilha da apresentação: original, solo de sax com eco de garagem, 48 compassos a 63 batidas por minuto, com emenda sem corte dentro do próprio arquivo (a volta vai de .5 s ao fim do último compasso).
    Sax: amostras Weresax, de Karoryfer Samples, CC0. Para usar outra: troque som/trilha.mp3 e ajuste INI e FIM (começo e fim do laço, em segundos).
-   "Trocar música": a pessoa escolhe um áudio do aparelho (ou solta o arquivo na página) e ele toca em repetição no lugar da trilha.
+   "Trocar música" (pede senha, veja abaixo): a pessoa escolhe um áudio do aparelho (ou solta o arquivo na página) e ele toca em repetição no lugar da trilha.
    - Quem pode editar a apresentação: a música é gravada nela (som/padrao.mp3 e som/padrao.json, por artifact.publish) e vira a padrão para quem abrir o link. "Usar a original" desfaz.
    - Quem só assiste: fica guardada no aparelho da pessoa e não vai para lugar nenhum.
    - No arquivo sem internet: "Salvar no arquivo" baixa um arquivo novo com a música dentro (window.__casca, montado em empacota.py). */
@@ -130,24 +130,36 @@ async function salvaArquivo(d){const b=await new Promise((ok,nao)=>{const r=new 
   const h=window.__casca('window.__somPadrao='+JSON.stringify({nome:d.nome,b}).replace(/</g,'\\u003c')),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='Apresentação Biologística 2027 interativa.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 /* no computador também dá para soltar o arquivo na página */
 addEventListener('dragover',e=>{if([...e.dataTransfer?.types||[]].includes('Files'))e.preventDefault()});
-addEventListener('drop',e=>{const l=[...e.dataTransfer?.files||[]];if(!l.length)return;e.preventDefault();const f=l.find(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(f.name));if(f)usa(f)});
+addEventListener('drop',e=>{const l=[...e.dataTransfer?.files||[]];if(!l.length)return;e.preventDefault();const f=l.find(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(f.name));if(f)pede(()=>usa(f))});
+
+/* ---------- senha: só quem sabe troca a música. Liberada uma vez, vale até fechar a página ----------
+   Aqui fica só o resumo da senha, não ela. A conferência é feita na própria página: evita troca por engano ou curiosidade, não é proteção para dado sigiloso.
+   Para mudar a senha: gere outro SAL e o RESUMO com PBKDF2-SHA256, com VOLTAS repetições. */
+const SAL='e944ff37c4e53aefeeb2558d9fa592a4',RESUMO='fd418eba4df956bdd621bd5668332c07ecd86ac18e10d280e85c492b9922d92a',VOLTAS=300000;let livre=false,segue=null;
+const hexa=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16));
+async function confere(t){const S=crypto.subtle,k=await S.importKey('raw',new TextEncoder().encode(t),'PBKDF2',false,['deriveBits']),b=await S.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hexa(SAL),iterations:VOLTAS},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===RESUMO}
+function pede(f){if(livre)return f();cartao('Trocar música','','Digite a senha para trocar',90);segue=f;ct.querySelector('div').hidden=true;fs.hidden=false;cs.value='';ct.style.visibility='visible';cs.focus({preventScroll:true})}
+async function libera(){const t=cs.value.trim(),i=ct.querySelector('i'),f=segue;if(!t||!f||fs.dataset.vendo)return;fs.dataset.vendo=1;let ok=false,erro='Senha incorreta. Tente de novo';try{ok=await confere(t)}catch(e){console.warn(e);erro='Este navegador não conseguiu conferir a senha'}delete fs.dataset.vendo;if(segue!==f)return;
+  if(!ok){i.textContent=erro;cs.value='';cs.focus({preventScroll:true});return}livre=true;cs.blur();cartao('Senha correta','','Toque em Trocar música se a escolha não abrir',10);f()}
 
 /* ---------- cartão: aparece quando a pessoa mexe na música e some sozinho ---------- */
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
 #cmus#cmus{position:absolute;right:72px;bottom:98px;z-index:15;display:flex;align-items:center;gap:1.1em;padding:.7em .8em .7em 1.1em;border-radius:.38em;background:var(--LU);color:var(--NO);font-size:26px;line-height:1.3;visibility:hidden;box-shadow:0 .5em 1.8em rgba(20,4,10,.5);pointer-events:auto}
-#palco #cmus#cmus.nacapa{bottom:auto;top:56px;background:var(--NO);color:var(--LU)}#palco #cmus#cmus.nacapa :is(.ori,i){color:var(--LU2)}#palco #cmus#cmus.nacapa .sal{background:var(--LU);color:var(--NO)}#cmus#cmus p{margin:0;min-width:0;color:inherit}#cmus#cmus b,#cmus#cmus span,#cmus#cmus i{display:block;font-style:normal;color:inherit}#cmus#cmus b{font-weight:680}#cmus#cmus span{max-width:17em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cmus#cmus i{font-size:.86em;color:#6b3a42;max-width:25em}#cmus#cmus :empty{display:none}
+#palco #cmus#cmus.nacapa{bottom:auto;top:56px;background:var(--NO);color:var(--LU)}#palco #cmus#cmus.nacapa :is(.ori,i){color:var(--LU2)}#palco #cmus#cmus.nacapa .sal{background:var(--LU);color:var(--NO)}#cmus#cmus p{margin:0;min-width:0;color:inherit}#cmus#cmus b,#cmus#cmus span,#cmus#cmus i{display:block;font-style:normal;color:inherit}#cmus#cmus b{font-weight:680}#cmus#cmus span{max-width:17em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cmus#cmus i{font-size:.86em;color:#6b3a42;max-width:25em}#cmus#cmus :empty:not(input){display:none}
 #cmus#cmus div{display:flex;gap:.4em;flex:none}#cmus#cmus button{min-height:2.3em;padding:0 .9em;border-radius:.3em;font-size:1em;font-weight:620;white-space:nowrap;color:var(--NO)}#cmus#cmus .esc{background:var(--VM);color:var(--LU)}#cmus#cmus .sal{background:var(--NO);color:var(--LU)}#cmus#cmus [hidden]{display:none}
+#cmus#cmus form{display:flex;gap:.4em;flex:none;margin:0}#cmus#cmus input{width:7em;min-height:2.3em;padding:0 .7em;border:2px solid var(--BR);border-radius:.3em;background:#fff;color:var(--NO);font:inherit;letter-spacing:.12em;-webkit-text-security:disc;user-select:text;-webkit-user-select:text}#cmus#cmus .lib{background:var(--VM);color:var(--LU)}#palco #cmus#cmus.nacapa .fec{color:var(--LU)}
 @media(hover:hover) and (pointer:fine){#cmus#cmus .ori:hover{color:var(--VM)}}
 html.toque #palco #cmus#cmus{font-size:32px;bottom:104px}html.toque #palco #cmus#cmus.nacapa{bottom:auto}
-#cel #cmus#cmus{left:12px;right:12px;top:68px;bottom:auto;font-size:16px;display:block;padding:13px 14px 14px}#cel #cmus#cmus p{padding-bottom:11px}#cel #cmus#cmus span{max-width:none}#cel #cmus#cmus div{flex-wrap:wrap;gap:8px}#cel #cmus#cmus button{flex:1 1 auto;min-height:46px;padding:0 .75em}`}));
+#cel #cmus#cmus{left:12px;right:12px;top:68px;bottom:auto;font-size:16px;display:block;padding:13px 14px 14px}#cel #cmus#cmus p{padding-bottom:11px}#cel #cmus#cmus span{max-width:none}#cel #cmus#cmus :is(div,form){flex-wrap:wrap;gap:8px}#cel #cmus#cmus input{flex:1 1 100%;min-height:46px}#cel #cmus#cmus button{flex:1 1 auto;min-height:46px;padding:0 .75em}`}));
 const ct=document.createElement('div');ct.id='cmus';ct.dataset.dedo=ct.dataset.som='';ct.setAttribute('role','group');ct.setAttribute('aria-label','Música de fundo');
-ct.innerHTML='<p role="status"><b></b><span></span><i></i></p><div><button type="button" class="esc">Trocar música</button><button type="button" class="sal"></button><button type="button" class="ori"></button></div>';
+ct.innerHTML='<p role="status"><b></b><span></span><i></i></p><div><button type="button" class="esc">Trocar música</button><button type="button" class="sal"></button><button type="button" class="ori"></button></div><form hidden autocomplete="off"><input type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" aria-label="Senha para trocar a música"><button type="submit" class="lib">Liberar</button><button type="button" class="fec">Cancelar</button></form>';
+const fs=ct.querySelector('form'),cs=fs.querySelector('input');fs.addEventListener('submit',e=>{e.preventDefault();libera()});fs.querySelector('.fec').addEventListener('click',()=>{segue=null;cs.blur();clearTimeout(some);G.to(ct,{autoAlpha:0,duration:.25,overwrite:true})});
 let some;const esconde=()=>{if(ct.matches(':hover')&&!toque){some=setTimeout(esconde,1200);return}G.to(ct,{autoAlpha:0,duration:.25,overwrite:true})};
-function cartao(t,a='',i='',dura=6){const pe=R.classList.contains('pe'),pai=document.querySelector(pe?'#cel':'#palco');if(ct.parentNode!==pai)pai.append(ct);ct.classList.toggle('nacapa',window.motor?.atual?.id==='capa');
+function cartao(t,a='',i='',dura=6){const pe=R.classList.contains('pe'),pai=document.querySelector(pe?'#cel':'#palco');segue=null;fs.hidden=true;ct.querySelector('div').hidden=false;if(ct.parentNode!==pai)pai.append(ct);ct.classList.toggle('nacapa',window.motor?.atual?.id==='capa');
   ct.querySelector('b').textContent=t;ct.querySelector('span').textContent=a;ct.querySelector('i').textContent=i;const s=ct.querySelector('.sal'),o=ct.querySelector('.ori');s.hidden=salvando||!minha||!(ARQUIVO||edita);s.textContent=ARQUIVO?'Salvar no arquivo':'Salvar na apresentação';o.hidden=salvando||!(minha||base&&edita);o.textContent=minha&&base?'Usar a da apresentação':'Usar a original';G.to(ct,{autoAlpha:1,duration:.25,overwrite:true});clearTimeout(some);some=setTimeout(esconde,dura*1000)}
 const rotulo=()=>minha?minha.nome+(minha.corta?` (primeiros ${TETO/60} minutos)`:''):base||'Trilha da apresentação',tocando=()=>toca1()?'Tocando em repetição':quer?'Toque na tela para ouvir':'Música desligada';
 const estado=()=>quer?cartao('Música ligada',rotulo()):cartao('Música desligada');
-ct.querySelector('.esc').addEventListener('click',e=>{e.currentTarget.blur();escolhe()});ct.querySelector('.ori').addEventListener('click',e=>{e.currentTarget.blur();original()});ct.querySelector('.sal').addEventListener('click',e=>{e.currentTarget.blur();salva()});
+ct.querySelector('.esc').addEventListener('click',e=>{e.currentTarget.blur();pede(escolhe)});ct.querySelector('.ori').addEventListener('click',e=>{e.currentTarget.blur();original()});ct.querySelector('.sal').addEventListener('click',e=>{e.currentTarget.blur();salva()});
 
 /* ---------- botões: qualquer elemento com data-musica mostra se ela está ligada ---------- */
 export function pinta(){for(const b of document.querySelectorAll('[data-musica]')){b.setAttribute('aria-pressed',quer);const t=b.querySelector('span');if(t)t.textContent=quer?'Música ligada':'Música desligada'}}
@@ -155,11 +167,11 @@ export function alterna(){usou=true;quer=!quer;anota();if(quer){semMudo();toca()
 /* se ela está ligada mas ainda não começou, o primeiro clique no botão começa */
 export function botao(){if(quer&&!toca1()){usou=true;semMudo();toca()}else alterna();estado()}
 /* "Trocar música": abre a escolha; se já houver uma trocada, mostra as saídas */
-export function trocar(){minha||base&&edita?cartao(quer?'Música ligada':'Música desligada',rotulo(),'',10):escolhe()}
+export function trocar(){minha||base&&edita?cartao(quer?'Música ligada':'Música desligada',rotulo(),'',10):pede(escolhe)}
 document.querySelector('#som').addEventListener('click',botao);addEventListener('musica',botao);
 for(const t of['pointerup','touchend','keydown'])addEventListener(t,e=>{if(t==='keydown'&&/^(s|Escape|Tab|Shift|Control|Alt|Meta)$/i.test(e.key)||e.target.closest?.('[data-musica],[data-som]'))return;usou=true;escolhendo=false;if(quer&&!toca1())toca()},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>document.hidden?cala(.2):usou&&!escolhendo&&toca());
 pinta();
 /* baixa com calma, depois que a primeira tela já apareceu */
 setTimeout(async()=>{const n=vez,[d,j]=await Promise.all([lembra(),ficha()]);if(n!==vez)return;if(j&&!base)base=j.nome;if(d)minha??={nome:d.nome,fica:true};else if(quer&&!navigator.connection?.saveData)(j?casa():trilha()).catch(()=>0)},3500);
-window.musica={get ligada(){return quer},get estado(){return ctx?.state||'parada'},get tocando(){return toca1()},get volume(){return vol?.gain.value||0},get dura(){return som?.buf.duration},get laco(){return som&&{ini:som.ini,a:som.a,b:som.b,ganho:som.ganho,cortado:!!som.cortado}},get minha(){return minha},get base(){return base},get edita(){return edita},get som(){return som},trocar,usa,original,salva};
+window.musica={get ligada(){return quer},get estado(){return ctx?.state||'parada'},get tocando(){return toca1()},get volume(){return vol?.gain.value||0},get dura(){return som?.buf.duration},get laco(){return som&&{ini:som.ini,a:som.a,b:som.b,ganho:som.ganho,cortado:!!som.cortado}},get minha(){return minha},get base(){return base},get edita(){return edita},get som(){return som},trocar,usa:f=>pede(()=>usa(f)),original,salva};
