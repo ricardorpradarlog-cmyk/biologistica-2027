@@ -14,6 +14,7 @@ cena({id:'contato',nome:'Contato',rodape:'botoes',vanLivre:true,
   <a class="bt a c1" style="left:72px;top:830px;width:530px;height:96px;font-size:34px" href="https://wa.me/5531998331216" target="_blank" rel="noopener">WhatsApp (31) 99833-1216</a>
   <div class="a c2" style="left:680px;top:832px;width:500px"><p>(31) 3403-1313</p><a href="mailto:comercial@biologistica.com.br">comercial@biologistica.com.br</a></div>
   <div class="a c3" style="left:1220px;top:832px;width:628px"><a href="https://www.google.com/maps/search/?api=1&query=Rua+Dr.+Natalino+Triginelli%2C+426%2C+Belo+Horizonte" target="_blank" rel="noopener">Rua Dr. Natalino Triginelli, 426</a><p>Belo Horizonte | <a href="https://www.biologistica.com.br" target="_blank" rel="noopener">biologistica.com.br</a></p></div>
+  <a class="a cred" style="left:1220px;top:990px;width:628px;font-size:22px;color:var(--AP);text-decoration:none" href="https://ende.app/en/song/3231-imagefilm-043" target="_blank" rel="noopener">Música: Imagefilm 043, Sascha Ende (CC BY 4.0)</a>
   <div class="a pes" style="left:58px;top:972px"><button type="button" class="ini">Voltar ao início</button></div>`,
  css:`.sombra{position:absolute;inset:-40px;background:linear-gradient(90deg,rgba(38,5,14,.86),rgba(38,5,14,.62) 38%,rgba(38,5,14,.08) 74%),linear-gradient(180deg,rgba(38,5,14,0) 62%,rgba(38,5,14,.9) 84%);pointer-events:none;z-index:4}
   .rua{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3;pointer-events:none}
