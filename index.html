@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Biologística 2027, apresentação interativa</title>
+<meta name="description" content="Apresentação institucional interativa da Biologística: a logística que a saúde acompanha de perto, da coleta à assinatura.">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Biologística 2027">
+<meta property="og:description" content="A logística que a saúde acompanha de perto, da coleta à assinatura.">
+<meta property="og:url" content="https://ricardorpradarlog-cmyk.github.io/biologistica-2027/">
+<meta property="og:image" content="https://ricardorpradarlog-cmyk.github.io/biologistica-2027/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2713%27%20fill%3D%27%232E0711%27/%3E%3Cpath%20transform%3D%27translate%28-751.6%20-1.6%29%20scale%28.62%20.64%29%27%20d%3D%27M1222.1%2060.0%20C1225.9%2060.7%2C%201227.4%2052.7%2C%201230.1%2052.6%20C1232.9%2052.4%2C%201235.0%2066.3%2C%201239.3%2067.2%20C1243.7%2067.1%2C%201246.9%2043.7%2C%201250.4%2028.1%20C1252.4%2018.3%2C%201253.9%2011.0%2C%201255.7%2010.2%20C1257.5%209.8%2C%201258.1%2026.8%2C%201258.6%2036.6%20C1259.1%2048.8%2C%201259.6%2064.5%2C%201260.7%2077.2%20C1261.6%2085.5%2C%201262.7%2094.7%2C%201265.1%2094.7%20C1267.9%2095.0%2C%201268.4%2085.3%2C%201269.1%2076.1%20C1270.1%2065.0%2C%201270.5%2048.6%2C%201276.4%2047.6%20C1282.6%2046.7%2C%201278.3%2066.4%2C%201286.0%2066.2%20C1291.9%2066.8%2C%201293.1%2054.3%2C%201297.0%2054.5%20C1299.4%2054.3%2C%201300.8%2060.2%2C%201304.7%2060.0%27%20fill%3D%27none%27%20stroke%3D%27%23F2A64A%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E">
+<!-- Partes desta página sob a licença MIT:
+Pessoas das telas do CME e do embarque aéreo: Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft
+Objetos em 3D: three.js, Copyright © 2010-2024 three.js authors
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+<style>
+@font-face{font-family:Mona;src:url(MonaSans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:block}
+:root{color-scheme:dark;--NO:#2E0711;--LU:#FFF1D2;--LU2:#F3E2BC;--AM:#F2A64A;--VM:#BE1E2D;--AP:#D3BFC1;--CZ:#5C4B4F;--BR:#7E3343;--fio:rgba(255,241,210,.3);--cobre:1;--sx:0px;--sy:0px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}html{overscroll-behavior:none}
+body{margin:0;overflow:hidden;background:var(--NO);color:var(--LU);font:400 30px/1.36 Mona,Arial,sans-serif;font-stretch:104%;-webkit-font-smoothing:antialiased;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.larga{font-weight:640;font-stretch:115%;letter-spacing:-.035em;line-height:1.04}
+button{font:inherit;font-stretch:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+img{display:block;-webkit-user-drag:none}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--AM);outline-offset:4px;border-radius:6px}
+[hidden]{display:none!important}
+.am{color:var(--AM)}
+
+#palco{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.cena{position:absolute;inset:0;display:none}
+.cena.viva{display:block}
+.fundo,.cobre,.corpo{position:absolute;inset:0}
+.fundo::before{content:"";position:absolute;inset:calc(-1*var(--sy) - 2px) calc(-1*var(--sx) - 2px);background:var(--cor,var(--NO))}
+.cobre{transform:scale(var(--cobre))}
+.corpo{pointer-events:none}
+.corpo>*{pointer-events:auto}
+.corpo :is(h1,h2,h3,p){pointer-events:none}
+.cobre>img:not([class]),.foto3d{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+.a{position:absolute}
+.ln-mask{padding:.1em .08em .24em;margin:-.1em -.08em -.24em}
+.ln-mask+.ln-mask{margin-top:-.34em}
+.pega{cursor:grab}.pegando{cursor:grabbing}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:68px;padding:0 34px;border-radius:8px;background:var(--VM);color:var(--LU);font-size:28px;font-weight:650;text-decoration:none;transition:background-color .2s,scale .16s cubic-bezier(.16,.84,.24,1)}
+.bt:active{scale:.97}
+.bt.claro{background:var(--LU);color:var(--NO)}
+@media(hover:hover) and (pointer:fine){.bt:hover{background:#D42637}.bt.claro:hover{background:#fff}}
+.dica{position:absolute;display:flex;align-items:center;gap:12px;padding:10px 20px 10px 14px;border-radius:8px;background:rgba(20,4,10,.72);color:var(--LU);font-size:24px;line-height:1.2;font-weight:500;white-space:nowrap;visibility:hidden;pointer-events:none!important}
+.dica svg{width:36px;height:36px;color:var(--AM)}
+
+.van{position:absolute;left:0;top:0;width:1em;height:.43878em;font-size:150px;line-height:1;transform-origin:50% 100%}
+.van i,.van img,.van span{position:absolute;display:block}
+.v-chassi{position:absolute;left:0;top:0;width:1em;height:.4598em;transform-origin:50% 92%}
+.v-chassi img{left:0;top:0;width:1em;height:.4598em}
+.v-pneu{top:.30058em;width:.14083em;height:.14083em}
+.v-aro{top:.32396em;width:.09406em;height:.09406em}
+.v-aro img{left:0;top:0;width:100%;height:100%}
+.v-aro img+img{opacity:0}
+.v-lamp{left:.873em;top:.171em;width:.15em;height:.15em;border-radius:50%;background:radial-gradient(circle,rgba(255,250,232,.95),rgba(255,226,160,.5) 28%,rgba(255,206,120,0) 68%)}
+.v-freio{left:-.0275em;top:.058em;width:.11em;height:.22em;border-radius:50%;background:radial-gradient(closest-side,rgba(255,58,44,.85),rgba(230,30,40,0))}
+.v-facho{left:.965em;top:.0565em;width:1.5em;height:.4em;transform-origin:0 50%;background:radial-gradient(ellipse 100% 62% at 0 50%,rgba(255,236,196,.74),rgba(255,222,160,.3) 38%,rgba(255,214,150,0) 100%);clip-path:polygon(0 45%,100% 0,100% 100%,0 55%);filter:blur(.012em)}
+.v-sombra{left:.01em;top:.415em;width:.97em;height:.05em;border-radius:50%;background:radial-gradient(closest-side,rgba(8,1,4,.8),rgba(8,1,4,0))}
+
+#riscos{position:absolute;left:calc(-1*var(--sx));top:0;width:calc(1920px + 2*var(--sx));height:1080px;pointer-events:none;z-index:4}
+#luz{position:absolute;left:0;top:0;width:1400px;height:1400px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,166,74,.09),rgba(242,166,74,0));pointer-events:none;z-index:4}
+#aviso{position:absolute;left:960px;top:40px;z-index:14;padding:14px 26px;border-radius:8px;background:var(--LU);color:var(--NO);font-size:28px;line-height:1.3;font-weight:600;white-space:nowrap;visibility:hidden;pointer-events:none}
+.nao{visibility:hidden}[aria-pressed=false]>svg .nao{visibility:inherit}#som[aria-pressed=false]{color:var(--AP)}.tocando #som{color:var(--AM)}
+#passagem{position:absolute;inset:0;visibility:hidden;pointer-events:none;z-index:6}
+#rodape,#trilho{position:absolute;left:0;top:0;width:1920px;height:0}#rodape{z-index:5}
+#linha{position:absolute;left:calc(-1*var(--sx));top:940px;width:calc(1920px + 2*var(--sx));height:104px;overflow:visible;pointer-events:none}
+#linha path{fill:none;stroke-linejoin:round}
+#faixa{position:absolute;left:150px;top:968px;width:1560px;height:44px;cursor:pointer}
+#paradas{position:absolute;left:0;top:1000px;opacity:0;pointer-events:none}
+#paradas i{position:absolute;top:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--LU2);opacity:.6}
+#paradas i.on{background:var(--AM);opacity:1;transform:scale(1.7)}
+#guia{position:absolute;left:0;top:0}
+#guia .van::before{content:"";position:absolute;inset:-.12em -.1em -.16em}
+#etq{position:absolute;left:0;top:868px;visibility:hidden;pointer-events:none;width:0}
+#etq div{position:absolute;bottom:-34px;left:0;transform:translateX(-50%);display:flex;gap:12px;padding:10px 20px;border-radius:8px;background:var(--LU);color:var(--NO);font-size:26px;line-height:1.2;font-weight:600;white-space:nowrap}
+#etq b{color:var(--VM);font-weight:700}
+#ui{position:absolute;right:62px;top:1012px;display:flex;align-items:center;gap:4px;height:52px;font-size:24px;line-height:1;font-weight:600}
+#ui button{min-width:52px;height:52px;padding:0 14px;border-radius:6px;transition:color .2s,background-color .2s}
+#ui button:disabled{opacity:.3;cursor:default}#bfim{margin:0 6px}#ui.fecha #bfim{background:var(--VM)}
+#ui::before{content:"";position:absolute;inset:-6px -16px;border-radius:10px;background:rgba(46,7,17,.9);opacity:0;transition:opacity .4s;z-index:-1}#ui.solto::before{opacity:1}
+#ui svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#ui p{min-width:98px;text-align:center;color:var(--AP);font-weight:500;font-size:24px;line-height:1;white-space:nowrap}
+@media(hover:hover) and (pointer:fine){#ui button:not(:disabled):hover{color:var(--AM);background:rgba(255,241,210,.08)}#ui.fecha #bfim:hover{color:var(--LU);background:#D42637}}
+#fala{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#carga{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:26px;background:var(--NO);transition:opacity .45s}
+#carga svg{width:min(560px,70vw);overflow:visible}
+#carga p{font-size:18px;color:var(--AP)}
+#carga.foi{opacity:0;pointer-events:none}
+/* celular: a página se deita sozinha quando o aparelho está em pé, mesmo com a rotação travada */
+html.toque{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html.toque #palco{touch-action:pinch-zoom}html.toque.perto #palco{touch-action:auto}
+html.toque #aviso{top:calc(14px - var(--sy))}html.toque #ui{top:1000px;gap:2px;height:80px;font-size:32px}html.toque #ui button{position:relative;min-width:88px;height:80px}html.toque #ui button::before{content:"";position:absolute;inset:-28px 0}html.toque #ui.fecha #bfim{background:none;z-index:0}html.toque #ui.fecha #bfim::after{content:"";position:absolute;inset:13px 0;border-radius:8px;background:var(--VM);z-index:-1}html.toque #ui svg{width:36px;height:36px}html.toque #ui p{min-width:132px;font-size:32px}
+html.deitado{overflow:hidden}html.deitado body{position:fixed;left:0;top:0;width:var(--ch);height:var(--cw);transform-origin:0 0;transform:translateX(var(--cw)) rotate(90deg)}
+#vire{position:absolute;left:50%;top:50%;z-index:21;display:none;flex-direction:column;align-items:center;gap:14px;width:210px;padding:24px 16px 22px;border-radius:16px;background:rgba(20,4,10,.9);color:var(--LU);font-size:21px;line-height:1.25;font-weight:640;text-align:center;transform:translate(-50%,-50%) rotate(-90deg);pointer-events:none;transition:opacity .45s}
+#vire svg{width:74px;height:74px;fill:none;stroke:var(--AM);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+html.deitado #vire{display:flex}#vire.foi{opacity:0}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<script>
+/* só em tela de toque. Em pé entra a versão de celular (cel.js); se ela não carregar, a página é girada 90 graus e tudo por dentro continua medindo como se a tela fosse larga. */
+(()=>{const C=window.__cel={on:false,pe:false,w:0,h:0,toque:matchMedia('(pointer:coarse)').matches},R=document.documentElement;if(!C.toque)return;R.classList.add('toque');
+const ve=()=>{const w=C.w=R.clientWidth,h=C.h=R.clientHeight;if(!document.activeElement?.matches?.('input')){const pe=h>w*1.05&&w<900;C.pe=pe&&!C.sem;C.on=pe&&!!C.sem&&w<700}R.classList.toggle('pe',C.pe);R.classList.toggle('deitado',C.on);R.style.setProperty('--cw',w+'px');R.style.setProperty('--ch',h+'px')};ve();addEventListener('resize',ve);addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),350));window.visualViewport?.addEventListener('resize',()=>R.classList.toggle('perto',visualViewport.scale>1.05));
+const M=MouseEvent.prototype,X=Object.getOwnPropertyDescriptor(M,'clientX'),Y=Object.getOwnPropertyDescriptor(M,'clientY');
+Object.defineProperty(M,'clientX',{...X,get(){return C.on?Y.get.call(this):X.get.call(this)}});Object.defineProperty(M,'clientY',{...Y,get(){return C.on?C.w-X.get.call(this):Y.get.call(this)}});
+const d=r=>new DOMRect(r.top,C.w-r.right,r.height,r.width);for(const P of[Element.prototype,Range.prototype]){const b=P.getBoundingClientRect,l=P.getClientRects;P.getBoundingClientRect=function(){const r=b.call(this);return C.on?d(r):r};P.getClientRects=function(){const r=l.call(this);return C.on?[...r].map(d):r}}})()
+</script>
+<div id="carga"><svg viewBox="0 0 560 104" aria-hidden="true"><path d="M0 60H560" stroke="#FFF1D2" stroke-opacity=".18" stroke-width="3" fill="none"/><path id="barra" pathLength="100" d="M0 60L190 60C193.8 60.7 195.3 52.7 198 52.6 C200.8 52.4 202.9 66.3 207.2 67.2 C211.6 67.1 214.8 43.7 218.3 28.1 C220.3 18.3 221.8 11 223.6 10.2 C225.4 9.8 226 26.8 226.5 36.6 C227 48.8 227.5 64.5 228.6 77.2 C229.5 85.5 230.6 94.7 233 94.7 C235.8 95 236.3 85.3 237 76.1 C238 65 238.4 48.6 244.3 47.6 C250.5 46.7 246.2 66.4 253.9 66.2 C259.8 66.8 261 54.3 264.9 54.5 C267.3 54.3 268.7 60.2 272.6 60L560 60" fill="none" stroke="#F2A64A" stroke-width="4.2" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="100"/></svg><p>Preparando a viagem</p></div>
+<div id="palco">
+  <div id="cenas"></div>
+  <canvas id="riscos" aria-hidden="true"></canvas>
+  <div id="luz" aria-hidden="true"></div>
+  <div id="rodape">
+    <div id="trilho" style="visibility:hidden">
+    <svg id="linha" aria-hidden="true"><defs><linearGradient id="brilho" gradientUnits="userSpaceOnUse" x1="0" x2="100" y1="0" y2="0"><stop offset="0" stop-color="#F2A64A"/><stop offset=".72" stop-color="#FFE9BE"/><stop offset="1" stop-color="#F2A64A"/></linearGradient></defs><path d="M0 60H4000" stroke="#FFF1D2" stroke-opacity=".2" stroke-width="2"/><path class="trilha" stroke="url(#brilho)" stroke-width="4.2"/><path class="seta" stroke="#F2A64A" stroke-width="4.2"/></svg>
+    <div id="faixa"></div>
+    <div id="paradas" aria-hidden="true"></div>
+    <div id="guia" aria-hidden="true"></div>
+    <div id="etq" aria-hidden="true"><div><b></b><span></span></div></div>
+    </div>
+    <nav id="ui" aria-label="Apresentação" style="visibility:hidden">
+      <button id="bini" type="button" title="Voltar ao início (Home)">Início</button>
+      <button id="bmenu" type="button" title="Menu (M)">Menu</button>
+      <button id="bmapa" type="button" title="Mapa da viagem (O)">Mapa</button>
+      <button id="bfim" type="button" title="Ir para o encerramento (End)">Encerramento</button>
+      <button id="ant" type="button" aria-label="Voltar" title="Voltar"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+      <p><span id="pg">1</span> de <span id="tot">24</span></p>
+      <button id="prox" type="button" aria-label="Avançar" title="Avançar"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+      <button id="som" type="button" data-musica aria-label="Música de fundo" title="Música (S)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M8.500 18V5.500L20 3.500V16"/><circle cx="5.700" cy="18" r="2.800"/><circle cx="17.200" cy="16" r="2.800"/><path class="nao" d="M2.500 3.500 21.500 21.500"/></svg></button>
+      <button id="cheia" type="button" aria-label="Tela cheia" title="Tela cheia (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    </nav>
+  </div>
+  <div id="passagem" aria-hidden="true"></div>
+  <div id="aviso" role="status"></div>
+</div>
+<div id="vire"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="19" y="6" width="26" height="46" rx="5"/><path d="M29 46h6M8 30c0 14 8 24 20 27m0 0-7 2m7-2-5-6"/></svg><span>Vire o celular</span></div>
+<div id="fala" aria-live="polite"></div>
+<script src="lib/gsap.min.js"></script>
+<script src="lib/CustomEase.min.js"></script>
+<script src="lib/MotionPathPlugin.min.js"></script>
+<script src="lib/DrawSVGPlugin.min.js"></script>
+<script src="lib/SplitText.min.js"></script>
+<script src="lib/InertiaPlugin.min.js"></script>
+<script src="lib/Physics2DPlugin.min.js"></script>
+<script type="module" src="inicio.js"></script>
+</body>
+</html>
