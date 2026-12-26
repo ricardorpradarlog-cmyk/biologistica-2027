@@ -101,9 +101,9 @@ arq.addEventListener('cancel',()=>{escolhendo=false;arq.blur();toca()});arq.addE
 async function usa(f){const nome=f.name.replace(/\.[a-z0-9]{2,4}$/i,'').replace(/_+/g,' ').trim()||'Sua música',n=++vez;abrindo=null;usou=true;cartao('Abrindo a música',nome,'',30);
   try{liga();semMudo();const b=await f.arrayBuffer(),s=await abreDela(b);if(n!==vez)return;
     para();som=s;minha={nome,fica:false,corta:s.corta};quer=true;anota();dela=Promise.resolve({nome,b});await toca();
-    minha.fica=await bd('readwrite',q=>q.put({nome,b},'dela')).then(()=>true,()=>false);if(n!==vez)return;if(minha.fica)dela=undefined;pinta();await plataforma;if(n!==vez)return;
+    minha.fica=await bd('readwrite',q=>q.put({nome,b},'dela')).then(()=>true,()=>false);if(n!==vez)return;if(minha.fica){dela=undefined;try{navigator.storage?.persist?.().catch(()=>0)}catch(e){}}pinta();await plataforma;if(n!==vez)return;
     if(edita)return salva();
-    setTimeout(()=>{if(n===vez)cartao(tocando(),rotulo(),ARQUIVO?'Para levar no arquivo, toque em Salvar no arquivo':minha.fica?'Fica guardada só neste aparelho':'Vale até fechar a página',ARQUIVO?14:8)},toca1()?0:700)}
+    setTimeout(()=>{if(n===vez)cartao(tocando(),rotulo(),ARQUIVO?'Para levar no arquivo, toque em Salvar no arquivo':minha.fica?'Guardada neste aparelho':'Vale até fechar a página',ARQUIVO?14:8)},toca1()?0:700)}
   catch(e){if(n!==vez)return;console.warn(e);cartao(e.longo?'Este arquivo é longo demais':'Não consegui abrir este arquivo',e.longo?`Use um de até ${TETO/30} minutos`:'Use um MP3, M4A ou WAV','',8);toca()}}
 /* tira a escolhida neste aparelho e volta para a da apresentação; quem pode editar também desfaz a que gravou */
 async function original(){if(!minha&&base&&edita)return desfaz();vez++;abrindo=null;minha=null;dela=Promise.resolve(null);para();som=null;quer=true;anota();usou=true;bd('readwrite',q=>q.delete('dela')).catch(()=>0);await toca();pinta();estado()}
