@@ -101,7 +101,7 @@ cena({id:'cme',nome:'CME: limpo e sujo',vanLivre:true,passos:2,
    const T7=T6+1.16;t.to(L,{ang:ESQ,duration:.56,ease:'power2.inOut'},T7).to(L,{x:-1.42,duration:.62,ease:'sine.inOut'},T7+.08).to(Z,{x:-2.52,duration:.9,ease:'sine.inOut'},T7-.35).to(Z,{z:0,duration:.8,ease:'sine.inOut'},T7-.35);
    c.passa(t,X,tp,'log',nz,0,T7+.62);t.addLabel('entrega1',T7+1.2);
    const T8=T7+1.75;t.to(Z,{ang:g(-94),duration:.5,ease:'power1.inOut'},T8).to(Z,{x:-3.92,duration:1.15,ease:'sine.inOut'},T8+.15).to(Z,{ang:g(-180),duration:.45,ease:'power1.inOut'},T8+.95).to(Z,{z:-2.7,duration:1.2,ease:'sine.inOut'},T8+1.05).to(Z,{vis:0,duration:.3,ease:'none'},T8+1.95);
-   t.call(()=>{suj?c.limpa(k+1,false):c.leva(k+1,false)},null,suj?T8+1.0:T8+2.35);
+   t.set(X,{vis:0},T8+2.25).call(()=>{suj?c.limpa(k+1,false):c.leva(k+1,false)},null,T8+2.35);      // só depois que quem recebeu a caixa entrou e saiu de cena
    if(calmo.matches)t.pause(suj?'entrega0':'entrega1')};
   /* no fim, na Central: o colaborador se afasta e uma pessoa de manga amarela e avental, com o pulverizador nas costas, higieniza os dois compartimentos */
   c.limpa=(k,novo)=>{const b=c.b,d=c.d,L=c.P.log,H=c.P.hig,J=c.J;b.k=k;c.tv?.kill();const t=c.tv=G.timeline({defaults:{overwrite:'auto'}});c.marca(t,2);t.call(()=>c.enquadra(false),null,novo?1.2:.5);
