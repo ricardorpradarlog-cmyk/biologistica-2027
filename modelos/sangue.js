@@ -1,5 +1,5 @@
 /* sangue.js: o caminho do sangue doado em 3D. Um conjunto por etapa: o que sai sobe de baixo, o que fica para trás desce, e a embalagem se abre em camadas.
-   Configurações de embalagem conforme os relatórios de qualificação térmica da Biologística; faixas de temperatura conforme a Portaria GM/MS 11.685/2026.
+   Caixas térmicas vermelhas. Cargas e posição do gelo conforme os relatórios de qualificação térmica da Biologística; faixas de temperatura conforme a Portaria GM/MS 11.685/2026.
    Coordenadas: 1 unidade = 100 px do palco (1920x1080) no plano z=0, com a origem no centro. */
 import * as THREE from 'three';
 const {sin,cos,PI,min,max,abs,tan,pow,sqrt}=Math,clamp=(v,a,b)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -21,7 +21,6 @@ const rotulo=(a,b,faixa,cor)=>tex(512,560,(g,w,h)=>{g.fillStyle='#fbf8f1';g.begi
  txt(g,a,w/2,96,a.length>14?38:52,700,'#fff');if(b)txt(g,b,w/2,132,30,600,'#fff');barras(g,70,200,372,90);txt(g,'Nº 000123',w/2,338,34,500);txt(g,'A +',w/2,430,88,700);txt(g,faixa,w/2,510,42,700,cor)});
 const perola=tex(256,256,(g,w,h)=>{g.fillStyle='#8a8a8a';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const x=alea()*w,y=alea()*h,r=5+alea()*7,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(255,255,255,.75)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}});
 perola.colorSpace=THREE.NoColorSpace;perola.wrapS=perola.wrapT=THREE.RepeatWrapping;
-const kraft=(rot)=>tex(768,560,(g,w,h)=>{g.fillStyle='#b98f63';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=alea()>.5?`rgba(255,226,180,${alea()*.12})`:`rgba(70,38,12,${alea()*.14})`;g.fillRect(alea()*w,alea()*h,2+alea()*12,1+alea()*2)}rot?.(g,w,h)});
 const nevoa=tex(128,128,(g,w,h)=>{const q=g.createRadialGradient(64,64,4,64,64,62);q.addColorStop(0,'rgba(255,255,255,.55)');q.addColorStop(.5,'rgba(255,255,255,.2)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,w,h)});
 const gelTex=tex(512,384,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#2a8fd0');q.addColorStop(1,'#10619c');g.fillStyle=q;g.fillRect(0,0,w,h);txt(g,'❄',w/2,150,120,400,'#fff');txt(g,'GELO RECICLÁVEL',w/2,240,44,700,'#fff');txt(g,'500 ml',w/2,304,40,500,'#dff1ff')});
 const sombraT=tex(256,256,(g,w,h)=>{const q=g.createRadialGradient(128,128,8,128,128,126);q.addColorStop(0,'rgba(8,0,3,.62)');q.addColorStop(1,'rgba(8,0,3,0)');g.fillStyle=q;g.fillRect(0,0,w,h)});
@@ -65,13 +64,28 @@ function tubo(cor,pai,x){const g=new THREE.Group();M(gSg,F({color:'#6d0711',roug
  M(new THREE.CylinderGeometry(.175,.175,.62,24,1,true,-PI/2,PI),F({map:eti,roughness:.6}),g,0,.82);g.position.x=x;pai.add(g);return g}
 function estante(pai){const g=new THREE.Group();[['#7b3fb3',-.66],['#c81f30',-.22],['#e8b22c',.22],['#7b3fb3',.66]].forEach(([c,x])=>tubo(c,g,x));
  const base=F({color:'#e9eef5',roughness:.25,clearcoat:1,transparent:true,opacity:.85});M(new THREE.BoxGeometry(1.9,.16,.6),base,g,0,-.02);M(new THREE.BoxGeometry(1.9,.1,.1),base,g,0,.55,.24);M(new THREE.BoxGeometry(1.9,.1,.1),base,g,0,.55,-.24);for(const x of[-.92,.92])M(new THREE.BoxGeometry(.08,.62,.55),base,g,x,.28);pai.add(g);return g}
-/* caixa de isopor em corte: a parede da frente é baixa, para ver o que vai dentro */
-function isopor(w,h,d,frente=.55){const g=new THREE.Group(),e=.26,b=(a,c,f,x,y,z)=>M(new THREE.BoxGeometry(a,c,f),eps,g,x,y,z);
- b(w,e,d,0,-h/2,0);b(w,h,e,0,0,-d/2+e/2);b(e,h,d-e,-w/2+e/2,0,e/2);b(e,h,d-e,w/2-e/2,0,e/2);b(w-2*e,h*frente,e,0,-h/2+h*frente/2,d/2-e/2);return g}
-const tampaIso=(w,d)=>{const g=new THREE.Group();M(new THREE.BoxGeometry(w,.3,d),eps,g);M(new THREE.BoxGeometry(w-.56,.16,d-.56),eps,g,0,-.2);return g};
-/* caixa de papelão fechada, com o que vai impresso na frente */
-function papelao(w,h,d,frente){const liso=F({map:kraft(),roughness:.92}),f=F({map:kraft(frente),roughness:.9}),g=new THREE.Group();M(new THREE.BoxGeometry(w,h,d),[liso,liso,liso,liso,f,liso],g);
- const fita=F({color:'#e9d5a8',roughness:.2,transparent:true,opacity:.55,clearcoat:1});M(new THREE.BoxGeometry(.42,.02,d+.02),fita,g,0,h/2+.008);return g}
+/* caixas térmicas vermelhas: casca rígida, isolamento branco, alça e travas */
+const verm=F({color:'#c80d17',roughness:.3,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:1.15}),preto=F({color:'#241a1c',roughness:.4,clearcoat:.5});
+/* bloco de cantos arredondados (vistos de cima) */
+const bloco=(w,h,d,r=.16,b=.05)=>{const x=w/2-b,y=d/2-b,p=new THREE.Shape();p.moveTo(-x+r,-y);p.lineTo(x-r,-y);p.quadraticCurveTo(x,-y,x,-y+r);p.lineTo(x,y-r);p.quadraticCurveTo(x,y,x-r,y);p.lineTo(-x+r,y);p.quadraticCurveTo(-x,y,-x,y-r);p.lineTo(-x,-y+r);p.quadraticCurveTo(-x,-y,-x+r,-y);
+ const g=new THREE.ExtrudeGeometry(p,{depth:h-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:8});g.translate(0,0,-(h-2*b)/2);g.rotateX(-PI/2);return g};
+const alca=(pai,w,y)=>{const c=new THREE.CatmullRomCurve3([[-w,0],[-w*.86,.24],[0,.28],[w*.86,.24],[w,0]].map(([a,b])=>new THREE.Vector3(a,b,0)));M(new THREE.TubeGeometry(c,40,.065,10),preto,pai,0,y,0);for(const x of[-w,w])M(new THREE.BoxGeometry(.24,.08,.24),preto,pai,x,y+.02,0)};
+const trava=(pai,x,y,z)=>{M(new THREE.BoxGeometry(.22,.34,.08),preto,pai,x,y,z);M(new THREE.BoxGeometry(.14,.07,.06),metal,pai,x,y+.06,z+.05)};
+const etiqueta=(pai,pw,ph,draw,y,z)=>{const q=M(new THREE.PlaneGeometry(pw,ph),F({map:tex(768,Math.round(768*ph/pw),draw),roughness:.45,clearcoat:.6,transparent:true}),pai,0,y,z);q.renderOrder=1;return q};
+/* caixa aberta, em corte: a parede da frente é baixa, para ver o que vai dentro */
+function isopor(w,h,d,frente=.55,selo=''){const g=new THREE.Group(),e=.26,t=.09,b=(a,c,f,x,y,z,m=eps)=>M(new THREE.BoxGeometry(a,c,f),m,g,x,y,z);
+ b(w,e,d,0,-h/2,0);b(w,h,e,0,0,-d/2+e/2);b(e,h,d-e,-w/2+e/2,0,e/2);b(e,h,d-e,w/2-e/2,0,e/2);b(w-2*e,h*frente,e,0,-h/2+h*frente/2,d/2-e/2);
+ const y0=-h/2-e/2,alto=h/2+t-y0,baixo=y0+e/2+h*frente;                       // fundo da casca, altura das paredes e da frente
+ b(w+2*t,t,d+2*t,0,y0-t/2,0,verm);b(w+2*t,alto,t,0,y0+alto/2,-d/2-t/2,verm);for(const s of[-1,1])b(t,alto,d+2*t,s*(w/2+t/2),y0+alto/2,0,verm);
+ b(w+2*t,baixo-y0,t,0,(y0+baixo)/2,d/2+t/2,verm);
+ /* a borda */
+ b(w,t,e*.6,0,h/2+t/2,-d/2+e*.3,verm);for(const s of[-1,1])b(e*.6,t,d,s*(w/2-e*.3),h/2+t/2,0,verm);b(w-2*e,t,e,0,-h/2+h*frente+t/2,d/2-e/2,verm);
+ const ph=(baixo-y0)*.72;etiqueta(g,w*.62,ph,(c,W,H)=>{txt(c,'Biologística',W/2,H*(selo?.52:.66),H*.42,700,'#fff');if(selo)txt(c,selo,W/2,H*.9,H*.24,700,'#fff')},(y0+baixo)/2,d/2+t+.006);
+ for(const s of[-1,1])trava(g,s*(w/2-.3),baixo-.14,d/2+t+.03);return g}
+const tampaIso=(w,d)=>{const g=new THREE.Group();M(bloco(w+.2,.36,d+.2),verm,g,0,.02,0);M(new THREE.BoxGeometry(w-.56,.18,d-.56),eps,g,0,-.24);alca(g,w*.2,.2);for(const s of[-1,1])trava(g,s*(w/2-.3),-.08,d/2+.13);return g};
+/* caixa fechada, com o que vai na frente */
+function termica(w,h,d,frente){const g=new THREE.Group(),hc=h*.76,ht=h-hc;M(bloco(w,hc,d),verm,g,0,-ht/2,0);M(bloco(w-.04,.05,d-.04),preto,g,0,h/2-ht,0);M(bloco(w+.09,ht,d+.09),verm,g,0,h/2-ht/2,0);
+ alca(g,w*.22,h/2);for(const s of[-1,1])trava(g,s*(w/2-.3),h/2-ht,d/2+.08);etiqueta(g,w-.34,hc-.16,frente,-ht/2,d/2+.006);return g}
 const losango=(g,x,y,r,t)=>{g.save();g.translate(x,y);g.rotate(PI/4);g.fillStyle='#fdfbf6';g.fillRect(-r,-r,r*2,r*2);g.lineWidth=9;g.strokeStyle='#14100e';g.strokeRect(-r+10,-r+10,r*2-20,r*2-20);g.restore();txt(g,t,x,y+18,r*.38,700)};
 /* camada de gelo seco: pastilhas brancas */
 function geloSeco(w,d,n){const gs=F({color:'#f3f9ff',roughness:.6,emissive:'#9fc4dc',emissiveIntensity:.16,clearcoat:.3}),m=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.1,.22,4,10),gs,n),o=new THREE.Object3D();
@@ -92,7 +106,7 @@ E.push(null);   // etapa 0: a capa é a foto
 await respira();
 /* 2. sorologia: as amostras seguem em embalagem tripla, UN 3373 */
 {const e=novo(),r=estante(e.g);r.position.set(X(940),Y(640),0);r.scale.setScalar(1.05);incl(r,.2,-.3);
- const c=papelao(2.4,2,1.8,(g,w,h)=>{txt(g,'Biologística',w/2,90,62,700,'#8e0f1c');losango(g,w/2,h*.55,130,'UN 3373');txt(g,'SUBSTÂNCIA BIOLÓGICA, CATEGORIA B',w/2,h-28,32,700)});c.position.set(X(1210),Y(580),0);incl(c);e.g.add(c);
+ const c=termica(2.4,1.95,1.8,(g,w,h)=>{txt(g,'Biologística',w/2,h*.17,66,700,'#fff');losango(g,w/2,h*.55,h*.23,'UN 3373');txt(g,'SUBSTÂNCIA BIOLÓGICA, CATEGORIA B',w/2,h*.97,34,700,'#fff')});c.position.set(X(1210),Y(580),0);incl(c);e.g.add(c);
  sombra(e.g,5.6,1.1,Y(720)).position.x=X(1080);marcas.s1=marca(r,0,0,0);marcas.s2=marca(c,0,0,0);e.giro=[r,c]}
 /* 3. fracionamento: a centrífuga gira e a bolsa vira três */
 {const e=novo(),cf=new THREE.Group();cf.position.set(X(1330),Y(330),-.6);incl(cf,.78,0);e.g.add(cf);
@@ -120,7 +134,7 @@ await respira();
  const sobe=pilha(e,[[cx,1120,760,760],[s,1120,740,480,.1],[tp,1120,750,250]]);
  marcas.p1=marca(s,1.45,0,.4);marcas.p2=marca(cx,1.95,-.2,1);marcas.p3=marca(tp,1.95,0,1);sombra(e.g,6.4,1.2,Y(900)).position.x=X(1120);e.anima=(t,dt,ex)=>{sobe(ex);if(!calmo.matches)s.rotation.z=.07*sin(t*2.1)*ex}}
 /* 6. plasma e crio: congelados, com gelo seco embaixo e em cima */
-{const e=novo(),cx=new THREE.Group();cx.add(isopor(4.1,2,2.3));const fundo=geloSeco(3.3,1.5,110);fundo.position.y=-.6;cx.add(fundo);
+{const e=novo(),cx=new THREE.Group();cx.add(isopor(4.1,2,2.3,.55,'UN 1845'));const fundo=geloSeco(3.3,1.5,110);fundo.position.y=-.6;cx.add(fundo);
  const m1=panos(),m2=panos(),s=saco('plasma',rotulo('PLASMA','PFC','-20 °C ou menos','#1f6c9c'),{gelada:true,opaco:.96}),cim=new THREE.Group(),tp=tampaIso(4.1,2.3);cim.add(geloSeco(3.3,1.5,110));
  const sobe=pilha(e,[[cx,1120,800,800],[m1,1120,780,655,.1],[s,1120,780,530,.1],[m2,1120,780,400,.1],[cim,1120,780,310,.1],[tp,1120,790,205]]);
  marcas.c1=marca(cim,1.65,0,.3);marcas.c2=marca(s,1.4,0,.4);marcas.c3=marca(cx,2.05,-.3,1);sombra(e.g,6.6,1.2,Y(930)).position.x=X(1120);
@@ -128,9 +142,9 @@ await respira();
  e.anima=(t,dt,ex)=>{sobe(ex);va(calmo.matches?7:t)}}
 await respira();
 /* 7. entrega: cada faixa em sua caixa, para hemonúcleos e hospitais */
-{const e=novo(),cx=(a,b,cor,px,py,z)=>{const c=papelao(2.25,1.75,1.7,(g,w,h)=>{txt(g,'Biologística',w/2,86,60,700,'#8e0f1c');g.fillStyle='#fbf8f1';g.fillRect(84,150,w-168,300);g.fillStyle=cor;g.fillRect(84,150,w-168,110);txt(g,a,w/2,228,a.length>10?56:66,700,'#fff');txt(g,b,w/2,378,b.length>12?58:76,700,cor)});c.position.set(X(px),Y(py),z);incl(c,.3,-.4);e.g.add(c);return c};
- const L=[cx('HEMÁCIAS','1 a 10 °C','#8e0f1c',950,710,0),cx('PLAQUETAS','20 a 24 °C','#a9781a',1210,710,.2),cx('PLASMA','congelado','#1f6c9c',1080,500,0)];
- sombra(e.g,6.4,1.2,Y(815)).position.x=X(1080);e.giro=L;const base=L.map(c=>c.position.y);e.anima=(t,dt,ex)=>L.forEach((c,i)=>{c.position.y=base[i]+(1-suave(ex*1.6-i*.3))*7})}
+{const e=novo(),cx=(a,b,cor,px,py,z)=>{const c=termica(2.25,1.7,1.7,(g,w,h)=>{txt(g,'Biologística',w/2,h*.19,66,700,'#fff');g.fillStyle='#fbf8f1';g.beginPath();g.roundRect(70,h*.27,w-140,h*.71,18);g.fill();g.fillStyle=cor;g.fillRect(70,h*.34,w-140,h*.25);txt(g,a,w/2,h*.52,a.length>10?58:68,700,'#fff');txt(g,b,w/2,h*.85,b.length>12?60:80,700,cor)});c.position.set(X(px),Y(py),z);incl(c,.3,-.4);e.g.add(c);return c};
+ const L=[cx('HEMÁCIAS','1 a 10 °C','#8e0f1c',945,725,0),cx('PLAQUETAS','20 a 24 °C','#a9781a',1215,725,.2),cx('PLASMA','congelado','#1f6c9c',1080,478,0)];
+ sombra(e.g,6.4,1.2,Y(830)).position.x=X(1080);e.giro=L;const base=L.map(c=>c.position.y);e.anima=(t,dt,ex)=>L.forEach((c,i)=>{c.position.y=base[i]+(1-suave(ex*1.6-i*.3))*7})}
 await respira();
 
 /* ---------- comandos ---------- */
