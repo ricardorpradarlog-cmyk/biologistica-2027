@@ -11,7 +11,7 @@ const MZ=576/1100,MY=-46.8,RUA=[[54,730],[62,700],[81,665],[104,634],[129,600],[
 const RUBRICA=['M34 88C52 36 88 6 98 26C106 46 62 104 46 96C34 88 84 58 112 72C128 80 120 100 134 90C148 78 150 62 160 74C168 86 170 98 184 80C196 62 204 58 206 76C208 98 224 94 238 70C254 40 274 4 286 14C296 26 250 98 262 102C276 104 288 66 302 64C314 62 308 94 324 88C342 78 346 60 360 72C374 86 398 88 452 40','M92 112C190 98 320 100 438 84'];
 const CERTO='<svg class="ok" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 23.5 18.5 34 37 11"/></svg>';
 
-cena({id:'lacre',nome:'Do lacre à assinatura',
+cena({id:'lacre',nome:'Do lacre à assinatura',passos:2,
  html:`<h2 class="a" style="left:72px;top:72px;width:1776px;font-size:104px">Do lacre à assinatura.</h2>
  <div class="a qd q1" style="left:72px"><div class="carro"><div class="cav"><div class="int"><img class="b0" src="img/bau-0.webp" alt=""><img class="b1" src="img/bau-1.webp" alt="">${PK.map(k=>`<div class="pk" style="left:${k[1]}%;top:${k[2]}%;width:${k[3]}%"><img src="img/bau-${k[0]}.webp" alt="${k[5]}"></div>`).join('')}</div><i class="breu"></i><i class="borda"></i></div><img class="tras" src="img/van-tras.webp" alt="Traseira da Fiorino da Biologística, com as portas do baú">
   <div class="v3 portas"><div class="porta e"><img src="img/porta-e.webp" alt=""><img class="dn" src="img/porta-e2.webp" alt=""><i class="sm"></i></div><div class="porta d"><img src="img/porta-d.webp" alt=""><img class="dn" src="img/porta-d2.webp" alt=""><i class="sm"></i></div></div></div>
@@ -50,7 +50,10 @@ cena({id:'lacre',nome:'Do lacre à assinatura',
   .en{left:-48px;top:-181px;width:671px;height:612px}.papel{position:absolute;left:16px;top:222px;width:544px;height:196px;border-radius:8px;background:var(--LU);box-shadow:0 -6px 26px rgba(20,4,10,.34);color:var(--NO)}
   .risco{left:24px;top:118px;width:496px;height:2px;background:rgba(46,7,17,.55)}.papel p{position:absolute;left:24px;font-size:24px;line-height:1.3;white-space:nowrap}.as{top:124px;font-weight:650;color:var(--VM)}.av{top:155px;color:var(--CZ)}
   .limpa{position:absolute;right:8px;top:125px;width:124px;height:64px;font-size:24px;font-weight:650;color:var(--NO)}.limpa::before{content:"";position:absolute;inset:6px 8px;border-radius:8px;border:2px solid rgba(46,7,17,.35);transition:background-color .2s}
-  @media(hover:hover) and (pointer:fine){.limpa:hover::before{background:rgba(46,7,17,.08)}}`,
+  @media(hover:hover) and (pointer:fine){.limpa:hover::before{background:rgba(46,7,17,.08)}}
+  /* a etapa da vez fica acesa e as outras duas escurecem */
+  .qd,.t,.x{transition:filter .45s,box-shadow .45s}&[data-f="1"] :is(.q1,.q3),&[data-f="2"] :is(.q1,.q2){filter:brightness(.42)}&[data-f="1"] .q2,&[data-f="2"] .q3{box-shadow:0 0 0 4px var(--AM)}
+  &[data-f="1"] :is(h3,p.x):not(:nth-of-type(2)),&[data-f="2"] :is(h3,p.x):not(:nth-of-type(3)){filter:brightness(.5)}`,
  monta(c){
   /* ---- quadro 1 ---- */
   c.d={e:0,d:0,s:0};c.pe=c.$('.porta.e');c.pd=c.$('.porta.d');c.breu=c.$('.breu');c.b0=c.$('.b0');c.b1=c.$('.b1');c.pks=c.$$('.pk');c.pim=c.$$('.pk img');c.v3=c.$('.portas');c.selo=c.$('.selo');c.fita=c.$('.fita');c.puxa=c.$('.puxa');c.c1=c.$('.c1');c.ol={x:0,y:0};
@@ -83,7 +86,9 @@ cena({id:'lacre',nome:'Do lacre à assinatura',
   c.arrasta(t.el,{inicio(d){mexeu(c,3);if(!c.minha){c.branco();c.minha=true}const q=local(d.e);c.cn={...q,m:{x:q.x,y:q.y},w:3};c.pinga(q,{x:q.x+.1,y:q.y+.1},3.4)},move(d){for(const e of d.e.getCoalescedEvents?.()||[])risca(e);if(!d.e.getCoalescedEvents?.().length)risca(d.e)},solta(){const o=c.cn;c.cn=null;if(o&&c.tinta>90)feito(c,2)}});
   c.on('.limpa','click',()=>{mexeu(c,3);c.minha=true;c.branco();desfaz(c,2)});
   c.oks=c.$$('.ok path');c.sg=c.$('.sg');c.cf=c.$('.cf')},
- entra(c){const tl=G.timeline();c.fase='indo';c.feitos=[0,0,0];c.minha=false;c.t1=c.t2=c.t3=null;Object.assign(c.d,{e:0,d:0,s:0});c.portas();c.fitaVai();c.r.k=c.K0;c.anda();c.branco();c.c1.textContent=FECHAR;
+ /* etapas da seta: Coletamos, Você acompanha, Entregamos */
+ passo(c,n,o){if(!window.__cel?.pe)c.el.dataset.f=n;if(o.ja)return;if(n===1&&o.dir>0){if(c.fase==='aberta'){fecha(c);G.delayedCall(1,()=>sela(c))}mexeu(c,2);if(!c.feitos[1])leva(c,1,2.2)}if(n===2&&o.dir>0&&!c.minha){mexeu(c,3);const r={k:0};c.t3=G.to(r,{k:1,duration:1.7,delay:.35,ease:'sine.inOut',onUpdate:()=>rubrica(c,r.k),onComplete:()=>feito(c,2)})}},
+ entra(c){const tl=G.timeline();c.el.dataset.f=0;c.fase='indo';c.feitos=[0,0,0];c.minha=false;c.t1=c.t2=c.t3=null;Object.assign(c.d,{e:0,d:0,s:0});c.portas();c.fitaVai();c.r.k=c.K0;c.anda();c.branco();c.c1.textContent=FECHAR;
   G.set(c.pim,{y:0,autoAlpha:0});G.set(c.b1,{opacity:0});G.set(c.selo,{autoAlpha:0});G.set(c.oks,{drawSVG:'0%',autoAlpha:0});G.set(c.cf,{drawSVG:'0%',autoAlpha:0});G.set(c.sg,{autoAlpha:1});G.set('.chip',{autoAlpha:1});G.set(c.c1,{autoAlpha:0});
   tl.add(c.titulo('h2',{dur:.95}),0).from('.qd',{autoAlpha:0,y:64,duration:.85,stagger:{each:.1,ease:'power1.out'}},.08).from(['.carro','.mp','.en'],{scale:1.12,duration:1.3,stagger:.1,ease:'sai'},.08)
    .from(c.$$('.t').flatMap((e,i)=>[e,c.$$('.x')[i]]),{autoAlpha:0,y:24,duration:.7,stagger:.05},.3);
