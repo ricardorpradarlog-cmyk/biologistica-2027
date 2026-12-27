@@ -85,7 +85,7 @@ const frenteSeco=tex(2050,1750,(g,w,h)=>{g.clearRect(0,0,w,h);if(logo.width){g.g
  const losango=(x,y,f)=>{g.save();g.translate(x,y);g.rotate(PI/4);g.fillStyle='#fdfbf5';g.fillRect(-270,-270,540,540);g.strokeStyle='#17110c';g.lineWidth=14;g.strokeRect(-246,-246,492,492);g.restore();f?.()};
  losango(500,940,()=>{g.save();g.beginPath();g.moveTo(500,582);g.lineTo(858,940);g.lineTo(142,940);g.clip();g.fillStyle='#17110c';for(let i=-3;i<=3;i++)g.fillRect(500+i*86-22,560,44,372);g.restore();g.fillStyle='#17110c';g.textAlign='center';g.font='800 170px Arial,sans-serif';g.fillText('9',500,1190);g.fillRect(452,1212,96,17)});
  losango(1530,940,()=>{g.fillStyle='#17110c';g.textAlign='center';g.font='800 124px Arial,sans-serif';g.fillText('UN 3373',1530,984)});
- g.fillStyle='#fdfbf5';g.fillRect(150,1370,700,320);g.textAlign='center';g.fillStyle='#17110c';g.font='800 132px Arial,sans-serif';g.fillText('UN 1845',500,1492);g.font='800 88px Arial,sans-serif';g.fillText('GELO SECO',500,1584);g.fillText('PESO LÍQ. 8 kg',500,1668);
+ g.fillStyle='#fdfbf5';g.fillRect(150,1370,700,320);g.textAlign='center';g.fillStyle='#17110c';g.font='800 132px Arial,sans-serif';g.fillText('UN 1845',500,1492);g.font='800 88px Arial,sans-serif';g.fillText('GELO SECO',500,1584);g.fillText('PESO LÍQ. 13 kg',500,1668);
  g.fillStyle='#2a1a10';g.font='800 72px Mona,Arial';g.fillText('SUBSTÂNCIA BIOLÓGICA,',1500,1470);g.fillText('CATEGORIA B',1500,1560)},1);
 const lado=tex(1245,1750,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle=g.strokeStyle='#2a1a10';g.lineWidth=12;g.strokeRect(150,80,470,590);for(const x of[295,475]){g.fillRect(x-21,270,42,270);g.beginPath();g.moveTo(x-72,290);g.lineTo(x,135);g.lineTo(x+72,290);g.fill()}g.fillRect(195,580,380,30);
  g.fillStyle='#fbfaf7';g.fillRect(170,760,905,760);g.fillStyle='#1b1512';g.font='800 50px Mona,Arial';g.fillText('REMETENTE',220,850);g.fillText('DESTINATÁRIO',220,1100);g.fillText('TELEFONE 24 HORAS',220,1390);
@@ -119,7 +119,7 @@ soma(isopor,new THREE.Mesh(moldura(EX,EZ,.13,[[EZ/2,0],[0,0,.07],[0,2.83,.045],[
 soma(tampa,new THREE.Mesh(moldura(EX,EZ,.13,[[EZ/2,-.1],[.38,-.1,.035],[.38,.15,.02],[.15,.15,.02],[.15,0,.02],[0,0,.045],[0,.45,.08],[EZ/2,.45]]),eps),2);tampa.position.y=2.845;
 marca.isopor=ponto(isopor,EX/2,1.7,.5);marca.fundo=ponto(isopor,EX/2-.17,2.97,.45);
 
-/* insumo refrigerante (gelo em gel), 12 unidades de 500 ml */
+/* insumo refrigerante (gelo em gel), 10 placas na caixa de 17 litros (tabela da Qualidade) */
 const gelTex=tex(768,540,(g,w,h)=>{g.fillStyle='#e8f4fa';g.fillRect(0,0,w,h);const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#2fa3d6');q.addColorStop(.5,'#1583bd');q.addColorStop(1,'#0c6aa3');g.fillStyle=q;g.beginPath();g.roundRect(34,34,w-68,h-68,40);g.fill();
  for(let i=0;i<90;i++){g.fillStyle=`rgba(255,255,255,${alea()*.2})`;g.beginPath();g.arc(50+alea()*(w-100),50+alea()*(h-100),1+alea()*5,0,7);g.fill()}
  g.strokeStyle='#fff';g.lineWidth=11;g.lineCap='round';g.save();g.translate(w/2,205);for(let k=0;k<6;k++){g.rotate(PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-92);g.moveTo(-24,-78);g.lineTo(0,-54);g.lineTo(24,-78);g.moveTo(-17,-46);g.lineTo(0,-30);g.lineTo(17,-46);g.stroke()}g.restore();
@@ -131,7 +131,7 @@ function almofada(w,h,t,nx=30,ny=22){const pos=[],uv=[],ix=[];const f=(a,b)=>{co
 const gG=almofada(1.56,1.14,.27),gM=F('#fff',.2,0,{map:gelTex,clearcoat:1,clearcoatRoughness:.12}),gelos=[];
 const gelo=(x,y,z,rx,ry,tp)=>{const m=soma(isopor,new THREE.Mesh(gG,gM),3);m.position.set(x,y,z);m.rotation.set(rx,ry,0);gelos.push({m,x,y,z,rx,ry,tp})};
 for(const s of[1,-1])for(const x of[-.8,.8])for(const l of[0,1])gelo(x,.97+l*1.17,s*.675,0,s>0?0:PI,l?2:1);   // paredes
-for(const x of[-.8,.8]){gelo(x,.5,0,-PI/2,0,0);gelo(x,2.72,0,-PI/2,0,3)}                                       // fundo e topo
+gelo(0,.5,0,-PI/2,0,0);gelo(0,2.72,0,-PI/2,0,3);                                       // fundo e topo
 marca.gelo=ponto(gelos.find(g=>g.tp===2&&g.x>0&&g.z>0).m,.62,.36,.08);
 
 /* specimen bag: formato, zip e impressão copiados da foto do saco usado na operação */
