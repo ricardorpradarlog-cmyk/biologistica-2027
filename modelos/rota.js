@@ -1,7 +1,8 @@
 /* rota.js: as etapas de transporte do slide de hemocentros, com a Fiorino rodando entre os prédios.
    lab: as amostras saem da coleta, seguem para o laboratório e o resultado volta liberando a bolsa.
    entrega: as três faixas de temperatura saem do hemocentro e são conferidas no hemonúcleo e no hospital.
-   Antes de sair do hemocentro há o carregamento em 3D (modelos/dupla.js): a biomédica libera e o motorista da Biologística carrega.
+   A carga passa de mão em mão, em 3D (modelos/dupla.js): no hemocentro a biomédica libera e o motorista da Biologística carrega;
+   no laboratório, no hemonúcleo e no hospital ele tira a carga da Fiorino e entrega a quem recebe.
    Tudo em px do palco (1920x1080). Cada percurso é uma linha do tempo que se repete; tocar de novo na etapa recomeça. */
 import {G,calmo,medida} from '../motor.js';
 import {Van} from '../van.js';
@@ -9,7 +10,7 @@ const CHAO=872,RODA=900,PORTA=828,PES=897,RECUO=176;                      // lin
 /* [nome na placa, borda esquerda, largura] */
 /* van = comprimento da Fiorino; pes = tamanho das pessoas (1 = 91,3 px por metro); zoom = quanto a cena se aproxima durante o carregamento */
 const PERCURSOS={lab:{van:420,pes:1.05,zoom:1.45,predios:[['Hemocentro',90,780],['Laboratório',1060,780]]},
- entrega:{van:350,pes:.875,zoom:1.55,predios:[['Hemocentro',20,620],['Hemonúcleo',650,620],['Hospital',1280,620]]}};
+ entrega:{recuo:116,van:330,pes:.875,zoom:1.55,predios:[['Hemocentro',20,620],['Hemonúcleo',650,620],['Hospital',1265,620]]}};
 const porta=([,x,w])=>x+w*.333,parada=(p,van)=>porta(p)+van*.56;  // meio da porta e onde a Fiorino para, com a traseira junto dela
 export const CSS_ROTA=`
  .rota3{left:0;top:0;width:1920px;height:1080px;pointer-events:none!important}
@@ -39,7 +40,8 @@ const selo=(pai,classe,html)=>el(pai,'selo '+classe,html);
 const no=(e,x,y,o={})=>G.set(e,{x,y,xPercent:-50,yPercent:-50,...o});
 
 /* estado inicial do carregamento: ninguém em cena */
-const palco=()=>({bau:0,bio:{x:0,z:0,ang:0,mao:0,curva:0,cabeca:0,vis:0,cx:-1},mot:{x:0,z:0,ang:0,mao:0,curva:0,cabeca:0,vis:0,cx:-1},caixas:[0,1,2,3].map(()=>({vis:0,de:'bio',para:'mot',t:0}))});
+const PESSOAS=['mot','bio','lab','hem','hos'],pessoa=()=>({x:0,z:0,ang:0,mao:0,curva:0,cabeca:0,vis:0,cx:-1});
+const palco=()=>({bau:0,...Object.fromEntries(PESSOAS.map(n=>[n,pessoa()])),caixas:[0,1,2,3,4,5,6].map(()=>({vis:0,de:'bio',para:'mot',t:0,em:-1}))});
 const DIR=Math.PI/2-.3,ESQ=-Math.PI/2+.3,FUNDO=Math.PI;       // virada para a direita, para a esquerda (um pouco de frente) e para a porta
 
 export function Rota(raiz){
@@ -49,8 +51,8 @@ export function Rota(raiz){
     const tela=el(raiz,'percurso p-'+nome);el(tela,'pista');const trilha=el(tela,'trilha');
     for(const[n,x,w]of d.predios){const h=w*528/1342,p=el(tela,'predio',`<img src="img/rua-hospital.webp" alt=""><b style="font-size:${(w*.043).toFixed(1)}px">${n}</b>`);Object.assign(p.style,{left:x+'px',top:(CHAO-h*.909)+'px',width:w+'px',height:h+'px'})}
     /* na saída a Fiorino fica um pouco afastada da porta: é o espaço do carregamento */
-    const saida=porta(d.predios[0])+RECUO+d.van/2,van=new Van(tela,{w:d.van,x:saida,y:RODA,facho:.55}),porta3=el(van.el,'porta-aberta');
-    P[nome]={porta3,tela,van,trilha,d,saida,E:palco(),tl:null,ativo:false}}
+    const recuo=d.recuo??RECUO,saida=porta(d.predios[0])+RECUO+d.van/2,van=new Van(tela,{w:d.van,x:saida,y:RODA,facho:.55}),porta3=el(van.el,'porta-aberta');
+    P[nome]={recuo,porta3,tela,van,trilha,d,saida,E:palco(),tl:null,ativo:false}}
   /* a caixa sobe da porta para o baú, ou desce dele */
   const vai=(tl,cx,de,para,t,entra)=>{const dur=.7;
     tl.fromTo(cx,{x:de[0],y:de[1],scale:entra?1:.5,opacity:entra?1:0},{x:para[0],duration:dur,ease:'power1.inOut',immediateRender:false},t)
@@ -81,60 +83,90 @@ export function Rota(raiz){
     vira(tl,mot,DIR,t+.1,.3);anda(tl,mot,q.saida-w/2+w*.66,t+.3,1.75,{z:.3});tl.to(mot,{vis:0,duration:.35},t+1.75)};
   /* a cena se aproxima para mostrar quem entrega e quem recebe, e se afasta quando a Fiorino sai (no celular em pé a câmera já está perto) */
   const emPe=()=>window.__cel?.toque&&innerHeight>innerWidth,perto=q=>emPe()?1:q.d.zoom;
-  const aproxima=(tl,q,centro)=>{const z=perto(q),dx=z>1?centro-q.foco:0;tl.set(q.tela,{transformOrigin:`${q.foco}px 905px`,scale:1,x:0},0)
-    .to(q.tela,{scale:z,x:dx,duration:1.2,ease:'power2.inOut'},0).to(q.tela,{scale:1,x:0,duration:1.2,ease:'power2.inOut'},q.sai-.35)};
-  const zera=(tl,q,xb,xm)=>{const E=q.E;E.bau=q.saida-q.d.van/2+26;
+  const aproxima=(tl,q,centro)=>{tl.set(q.tela,{transformOrigin:`${q.foco}px 905px`,scale:1,x:0},0);zoom(tl,q,q.foco,centro,0,q.sai-.35)};
+  /* aproxima de um ponto do percurso (levando-o para 'centro' no palco) de t0 a t1 */
+  const zoom=(tl,q,x,centro,t0,t1)=>{const z=perto(q);if(z===1)return;tl.to(q.tela,{scale:z,x:centro-q.foco-(x-q.foco)*z,duration:1.2,ease:'power2.inOut'},t0).to(q.tela,{scale:1,x:0,duration:1.1,ease:'power2.inOut'},t1)};
+  /* chegada a um destino: o motorista desce, abre a porta traseira e quem recebe vem até a porta; xp = onde ele fica junto ao carro */
+  const chega=(tl,q,rec,p,xp,T)=>{const{mot}=q.E,r=q.E[rec],fim=p+q.recuo;
+    tl.set(q.E,{bau:fim+26},T).set(mot,{x:fim+72,z:.22,ang:ESQ,mao:0,curva:0,cx:-1},T).to(mot,{vis:1,duration:.3},T);anda(tl,mot,xp,T,.8,{z:0});
+    tl.set(r,{x:p-12,z:-.4,ang:DIR,mao:0,curva:0,cabeca:0,cx:-1},T).to(r,{vis:1,z:0,duration:.6,ease:'power1.out'},T+.25);porta2(tl,q,true,T+.5)};
+  /* o motorista volta para a cabine; quem recebeu entra */
+  const volta=(tl,q,rec,p,t)=>{const{mot}=q.E,r=q.E[rec],fim=p+q.recuo;
+    vira(tl,mot,DIR,t,.3);anda(tl,mot,fim+100,t+.15,.9,{z:.3});tl.to(mot,{vis:0,duration:.3},t+.8);porta2(tl,q,false,t+.5);
+    vira(tl,r,FUNDO,t+.2);tl.to(r,{z:-.5,duration:.6,ease:'power1.in'},t+.35).to(r,{vis:0,duration:.4},t+.55)};
+  /* a caixa k sai do baú para as mãos do motorista */
+  const tira=(tl,E,k,t)=>{const{mot}=E,c=E.caixas[k];vira(tl,mot,DIR,t,.2);
+    tl.set(mot,{cx:k},t+.08).to(mot,{mao:1,curva:.12,duration:.3},t+.08).set(c,{de:'van',para:'mot',t:0,em:-1},t+.08).to(c,{vis:1,duration:.15},t+.1).to(c,{t:1,duration:.35,ease:'power1.inOut'},t+.15).to(mot,{curva:0,duration:.25},t+.45)};
+  /* do motorista para quem recebe */
+  const recebe=(tl,E,rec,k,t)=>{const{mot}=E,r=E[rec],c=E.caixas[k];
+    tl.to(r,{cabeca:.22,duration:.2},t).to(r,{cabeca:0,duration:.2},t+.35).set(r,{cx:k},t).to(r,{mao:1,curva:.07,duration:.28,ease:'power2.out'},t)
+      .set(c,{de:'mot',para:rec,t:0},t+.1).to(c,{t:1,duration:.32,ease:'power1.inOut'},t+.12).to(mot,{mao:0,curva:0,duration:.25},t+.4).set(mot,{cx:-1},t+.68)};
+  /* quem recebe põe a caixa no chão, ao lado da porta, empilhando */
+  const assenta=(tl,E,rec,k,x,andar,t)=>{const r=E[rec],c=E.caixas[k];vira(tl,r,ESQ,t,.25);
+    tl.to(r,{curva:.5-andar*.14,duration:.3},t+.08).set(c,{de:rec,para:`c${x}|${andar}`,t:0},t+.12).to(c,{t:1,duration:.3,ease:'power1.inOut'},t+.14).to(r,{mao:0,curva:0,duration:.25},t+.45).set(r,{cx:-1},t+.72);vira(tl,r,DIR,t+.55,.25)};
+  const zera=(tl,q,xb,xm)=>{const E=q.E;
+    tl.set(E,{bau:q.saida-q.d.van/2+26},0);PESSOAS.slice(2).forEach(n=>tl.set(E[n],{vis:0,cx:-1,mao:0},0));
     tl.set(E.bio,{x:xb,z:-.4,ang:DIR,mao:1,curva:.07,cabeca:0,vis:0,cx:-1},0).set(E.mot,{x:xm+60,z:0,ang:ESQ,mao:0,curva:0,cabeca:0,vis:0,cx:-1},0);
-    E.caixas.forEach(c=>tl.set(c,{vis:0,de:'bio',para:'mot',t:0},0));
+    E.caixas.forEach(c=>tl.set(c,{vis:0,de:'bio',para:'mot',t:0,em:-1},0));
     tl.to(E.mot,{vis:1,duration:.3},.15);anda(tl,E.mot,xm,.15,.9);
     tl.to(E.bio,{vis:1,z:0,duration:.6,ease:'power1.out'},.2)};
 
   const monta={
-   lab(q){const[a,b]=q.d.predios,w=q.d.van,xa=q.saida,xb=parada(b,w),bau=x=>[x-w*.3,RODA-w*.23],E=q.E;q.x0=xa;
-     const cx=caixa(q.tela,['UN 3373','amostras','#8e0f1c']),lbl=selo(q.tela,'carga','<em>Hemocentro:</em> a biomédica confere as amostras'),ok=selo(q.tela,'ok','Liberadas: o motorista da Biologística carrega'),
-       carga=selo(q.tela,'carga','<em>UN 3373</em> na temperatura do exame'),res=selo(q.tela,'ok','Exames: não reagente'),lib=selo(q.tela,'ok','Bolsa liberada');
-     const x0=porta(a),xbio=x0-6,xm=x0+66,xp=xa-w/2-24;
-     q.foco=x0+120;q.sai=6.9;q.alto=606;q.volta=[12.3,16];
-     [lbl,ok].forEach(e=>no(e,x0+150,606,{opacity:0}));no(cx,porta(b),PORTA,{opacity:0});no(carga,xa,q.alto,{opacity:0});no(res,xb-90,606,{opacity:0});no(lib,x0,606,{opacity:0});
+   lab(q){const[a,b]=q.d.predios,w=q.d.van,xa=q.saida,xb=porta(b)+q.recuo+w/2,E=q.E;q.x0=xa;
+     const lbl=selo(q.tela,'carga','<em>Hemocentro:</em> a biomédica confere as amostras'),ok=selo(q.tela,'ok','Liberadas: o motorista da Biologística carrega'),
+       carga=selo(q.tela,'carga','<em>UN 3373</em> na temperatura do exame'),rec=selo(q.tela,'ok','Recebidas no laboratório'),res=selo(q.tela,'ok','Exames: não reagente'),lib=selo(q.tela,'ok','Bolsa liberada');
+     const x0=porta(a),xbio=x0-6,xm=x0+66,xp=xa-w/2-24,p=porta(b),T=10.05;
+     q.foco=x0+120;q.sai=6.9;q.alto=606;q.janelas=[[T,14.5,p+110],[15.3,19.2,q.foco]];
+     [lbl,ok].forEach(e=>no(e,x0+150,606,{opacity:0}));no(carga,xa,q.alto,{opacity:0});no(rec,p+70,606,{opacity:0});no(res,xb-90,606,{opacity:0});no(lib,x0,606,{opacity:0});
      const tl=G.timeline({repeat:-1,repeatDelay:3});
-     tl.set([cx,lbl,ok,carga,res,lib],{opacity:0},0).set(q.van,{x:xa,px:xa},0).set(q.trilha,{x:xa,width:0},0).set(q.porta3,{scaleX:0},0);
+     tl.set([lbl,ok,carga,rec,res,lib],{opacity:0},0).set(q.van,{x:xa,px:xa},0).set(q.trilha,{x:xa,width:0},0).set(q.porta3,{scaleX:0},0);
      aproxima(tl,q,720);zera(tl,q,xbio,xm);tl.set(E.bio,{cx:0},0).to(E.caixas[0],{vis:1,duration:.4},.3);
      surge(tl,lbl,.9);
      entrega(tl,E,0,2.3);some(tl,lbl,2.8);surge(tl,ok,3);
      vira(tl,E.mot,DIR,3.3);anda(tl,E.mot,xp,3.45,1);
      porta2(tl,q,true,4);guarda(tl,E,0,4.5);porta2(tl,q,false,5.25);despede(tl,q,4.9);some(tl,ok,6.5);
      roda(tl,q,carga,xa,xb,7,3);
-     porta2(tl,q,true,9.95);vai(tl,cx,bau(xb),[porta(b),PORTA],10.15,false);porta2(tl,q,false,10.9);some(tl,cx,11.15);
-     surge(tl,res,11.35);
-     tl.to(res,{x:x0,keyframes:{y:[606,516,606]},duration:1.3,ease:'power1.inOut'},12.3).to(res,{opacity:0,duration:.25},13.5);surge(tl,lib,13.6);
-     tl.to([lib,q.trilha],{opacity:0,duration:.4},15.8).set(q.trilha,{opacity:1},16.3);return tl},
-   entrega(q){const[a,b,h]=q.d.predios,w=q.d.van,xs=[q.saida,parada(b,w),parada(h,w)],bau=x=>[x-w*.3,RODA-w*.23],E=q.E;q.x0=xs[0];
-     const COMP=[['CH','1 a 10 °C','#8e0f1c'],['CP','20 a 24 °C','#8a6212'],['PFC','congelado','#1f6c9c']];
-     /* as três caixas ao lado da porta: duas no chão e uma em cima */
-     const pilha=p=>[[porta(p)-60,PORTA+2],[porta(p)+56,PORTA+2],[porta(p)-2,PORTA-88]];
-     const lotes=[b,h].map(()=>COMP.map(k=>caixa(q.tela,k)));
+     /* no laboratório: ele tira a caixa do baú, leva até a porta e entrega */
+     zoom(tl,q,p+90,760,T,14.2);chega(tl,q,'lab',p,p+q.recuo-24,T);
+     tira(tl,E,0,T+1);vira(tl,E.mot,ESQ,T+1.5,.25);anda(tl,E.mot,p+64,T+1.6,.8);
+     recebe(tl,E,'lab',0,T+2.45);surge(tl,rec,T+2.8);
+     volta(tl,q,'lab',p,T+3.2);tl.to(E.caixas[0],{vis:0,duration:.4},T+3.75);some(tl,rec,T+4.2);
+     surge(tl,res,14.6);
+     tl.to(res,{x:x0,keyframes:{y:[606,516,606]},duration:1.3,ease:'power1.inOut'},15.5).to(res,{opacity:0,duration:.25},16.7);surge(tl,lib,16.8);
+     tl.to([lib,q.trilha],{opacity:0,duration:.4},19).set(q.trilha,{opacity:1},19.5);return tl},
+   entrega(q){const[a,b,h]=q.d.predios,w=q.d.van,xs=[q.saida,porta(b)+q.recuo+w/2,porta(h)+q.recuo+w/2],E=q.E;q.x0=xs[0];
+     const COMP=['CH','CP','PFC'],DEST=[['hem',porta(b),13.45],['hos',porta(h),22.3]];
      const carga=selo(q.tela,'carga','<em>1 a 10 °C</em> · <em>20 a 24 °C</em> · <em>congelado</em>'),ok=['Conferido na chegada','Entregue ao hospital'].map(t=>selo(q.tela,'ok',t));
-     const lbl=selo(q.tela,'carga','<em>Hemocentro:</em> a biomédica libera cada bolsa'),n=COMP.map((k,i)=>selo(q.tela,'ok',`${k[0]} liberado · ${i+1} de 3`));
+     const lbl=selo(q.tela,'carga','<em>Hemocentro:</em> a biomédica libera cada bolsa'),n=COMP.map((k,i)=>selo(q.tela,'ok',`${k} liberado · ${i+1} de 3`));
      const x0=porta(a),xbio=x0-6,xm=x0+56,xp=xs[0]-w/2-20,QUANDO=[1.5,4.4,7.3];
-     q.foco=x0+110;q.sai=10.9;q.alto=614;
-     [lbl,...n].forEach(e=>no(e,x0+190,q.alto,{opacity:0}));lotes.flat().forEach(e=>no(e,0,0,{opacity:0}));no(carga,xs[0],q.alto,{opacity:0});ok.forEach((e,i)=>no(e,porta(q.d.predios[i+1])+90,662,{opacity:0}));
+     q.foco=x0+110;q.sai=10.9;q.alto=614;q.janelas=DEST.map(([,p,T])=>[T,T+6,p+90]);
+     [lbl,...n].forEach(e=>no(e,x0+190,q.alto,{opacity:0}));no(carga,xs[0],q.alto,{opacity:0});ok.forEach((e,i)=>no(e,DEST[i][1]+60,662,{opacity:0}));
      const tl=G.timeline({repeat:-1,repeatDelay:3.2});
-     tl.set([...lotes.flat(),carga,lbl,...n,...ok],{opacity:0},0).set(q.van,{x:xs[0],px:xs[0]},0).set(q.trilha,{x:xs[0],width:0},0).set(q.porta3,{scaleX:0},0);
+     tl.set([carga,lbl,...n,...ok],{opacity:0},0).set(q.van,{x:xs[0],px:xs[0]},0).set(q.trilha,{x:xs[0],width:0},0).set(q.porta3,{scaleX:0},0);
      aproxima(tl,q,660);zera(tl,q,xbio,xm);surge(tl,lbl,.6);some(tl,lbl,2);
-     QUANDO.forEach((t,i)=>{const k=i+1,c=E.caixas[k];
-       /* ela busca a próxima lá dentro e se vira com a caixa */
+     /* no hemocentro cada viagem leva duas caixas do mesmo componente: uma para o hemonúcleo, outra para o hospital */
+     QUANDO.forEach((t,i)=>{const k=i+1,c=E.caixas[k],d=E.caixas[k+3];
+       /* ela busca as próximas lá dentro e se vira com elas */
        if(i){vira(tl,E.bio,DIR,t-.7);tl.to(E.bio,{mao:1,curva:.07,duration:.3},t-.75)}
-       tl.set(E.bio,{cx:k},i?t-.75:.2).to(c,{vis:1,duration:.3},i?t-.6:.3);
+       tl.set(E.bio,{cx:k},i?t-.75:.2).set(d,{em:k},0).to([c,d],{vis:1,duration:.3},i?t-.6:.3);
        entrega(tl,E,k,t);surge(tl,n[i],t+.65);some(tl,n[i],t+2.5);
        if(i<2)vira(tl,E.bio,FUNDO,t+1);
        vira(tl,E.mot,DIR,t+1,.3);anda(tl,E.mot,xp,t+1.1,.75);
-       guarda(tl,E,k,t+1.85);
+       guarda(tl,E,k,t+1.85);tl.to(d,{vis:0,duration:.15},t+2.27);
        if(i<2){vira(tl,E.mot,ESQ,t+2.3,.3);anda(tl,E.mot,xm,t+2.45,.75)}});
      porta2(tl,q,true,2.6);porta2(tl,q,false,9.35);despede(tl,q,9);
-     const chega=(k,t)=>{porta2(tl,q,true,t-.15);porta2(tl,q,false,t+1.25);lotes[k].forEach((e,i)=>vai(tl,e,bau(xs[k+1]),pilha(q.d.predios[k+1])[i],t+i*.22,false));surge(tl,ok[k],t+1.1)};
-     roda(tl,q,carga,xs[0],xs[1],11,2.4);chega(0,13.55);
-     roda(tl,q,carga,xs[1],xs[2],15.7,2.4);chega(1,18.25);
-     tl.to([...lotes.flat(),...ok,q.trilha],{opacity:0,duration:.4},21.8).set(q.trilha,{opacity:1},22.3);return tl}};
+     /* em cada destino: ele tira uma caixa por vez, entrega, e quem recebe empilha ao lado da porta */
+     DEST.forEach(([rec,p,T],j)=>{const xr=p+q.recuo-22,xm2=p+60;
+       zoom(tl,q,p+80,j?900:760,T,T+5.6);chega(tl,q,rec,p,xr,T);
+       COMP.forEach((_,i)=>{const k=1+i+3*j,t=T+1+i*1.45;
+         tira(tl,E,k,t);vira(tl,E.mot,ESQ,t+.42,.22);anda(tl,E.mot,xm2,t+.45,.3);
+         recebe(tl,E,rec,k,t+.72);anda(tl,E.mot,xr,t+1.2,.25);
+         assenta(tl,E,rec,k,p-66,i,t+1.12)});
+       surge(tl,ok[j],T+5);volta(tl,q,rec,p,T+5.1)});
+     roda(tl,q,carga,xs[0],xs[1],11,2.4);roda(tl,q,carga,xs[1],xs[2],19.8,2.4);
+     /* o aviso do hemonúcleo sai enquanto a cena está no hospital (ficaria cortado na borda) e volta com o percurso inteiro */
+     some(tl,ok[0],19.6);surge(tl,ok[0],28.9);
+     tl.to([...E.caixas],{vis:0,duration:.4},30).to([...ok,q.trilha],{opacity:0,duration:.4},30).set(q.trilha,{opacity:1},30.5);return tl}};
 
   let atual=null;
   const para=q=>{q.tl?.kill();q.tl=null;q.tela.querySelectorAll('.cxm,.selo').forEach(e=>e.remove());q.ativo=false};
@@ -153,7 +185,7 @@ export function Rota(raiz){
     busca(t){atual?.tl?.pause(t,false);if(atual){atual.van.px=atual.van.x}},
     quadro(dt){for(const q of Object.values(P))if(q.ativo){q.van.quadro(dt);if(tela3.parentNode===q.tela)dupla?.quadro(q.E,dt)}},
     /* onde a Fiorino está, para a câmera do celular ir junto */
-    get x(){if(!atual)return 960;const t=atual.tl?.time()??0,v=atual.volta;return t<atual.sai?atual.foco:v&&t>v[0]&&t<v[1]?atual.foco:atual.van.x},
+    get x(){if(!atual)return 960;const t=atual.tl?.time()??0,j=atual.janelas?.find(([a,b])=>t>=a&&t<=b);return t<atual.sai?atual.foco:j?j[2]:atual.van.x},
     mata(){morta=true;dupla?.descarta();dupla=null;for(const q of Object.values(P)){G.killTweensOf(q.tela);para(q);q.van.solta()}}
   }
 }
