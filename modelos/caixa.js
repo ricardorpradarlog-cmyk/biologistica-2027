@@ -184,15 +184,14 @@ marca.zip=ponto(SA.g,1.06,2.24,.03);marca.manta=ponto(SA.g,.7,.1,.3);marca.saco=
 await respira();
 
 /* segunda caixa da etapa Insumo refrigerante: a versão congelada, com gelo seco. Entra pela direita e fica ao lado da primeira */
-const seco=new THREE.Group(),secoIso=new THREE.Group(),secoTampa=new THREE.Group(),blocos=[];seco.visible=false;cena.add(seco);
+const seco=new THREE.Group(),secoIso=new THREE.Group(),secoTampa=new THREE.Group();seco.visible=false;cena.add(seco);
 const abasSeco=[];
 {const q=papelao(seco,frenteSeco);q.t.visible=false;abasSeco.push(...q.l);
  seco.add(secoIso);secoIso.position.y=4.16;for(const o of isopor.children)if(o.isMesh&&o.userData.passo===2)soma(secoIso,new THREE.Mesh(o.geometry,eps),2);for(const o of tampa.children)if(o.isMesh)soma(secoTampa,new THREE.Mesh(o.geometry,eps),2);secoIso.add(secoTampa);
  const geada=repete(tex(256,256,(g,w,h)=>{g.fillStyle='#999';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle=`rgba(${alea()>.5?'255,255,255':'60,60,60'},${alea()*.3})`;g.beginPath();g.arc(alea()*w,alea()*h,.6+alea()*3.2,0,7);g.fill()}}),1.6,1.6),
   gs=F('#f3f9ff',.62,0,{bumpMap:geada,bumpScale:1.6,emissive:'#9fc4dc',emissiveIntensity:.13,clearcoat:.25,clearcoatRoughness:.6}),n=430,pd=soma(secoIso,new THREE.InstancedMesh(new THREE.CapsuleGeometry(.092,.2,5,12),gs,n),3),o=new THREE.Object3D(),cl=new THREE.Color();
  for(let i=0;i<n;i++){const x=(alea()*2-1)*1.5,z=(alea()*2-1)*.72,m=(1-(x/1.62)**2)*(1-(z/.86)**2);o.position.set(x,2.5+alea()*.24+m*.52*(.55+.45*alea()),z);o.rotation.set(alea()*6.3,alea()*6.3,alea()*6.3);o.scale.setScalar(.82+alea()*.42);o.updateMatrix();pd.setMatrixAt(i,o.matrix);pd.setColorAt(i,cl.setScalar(.86+alea()*.14))}
- soma(secoIso,new THREE.Mesh(new THREE.BoxGeometry(3.2,.3,1.6),gs),3).position.y=2.42;
- const gB=moldura(1.34,.86,.07,[[.43,0],[0,0,.05],[0,.36,.05],[.43,.36]]);for(const l of[-1,1])blocos.push({l,m:soma(secoIso,new THREE.Mesh(gB,gs),3)})}
+ soma(secoIso,new THREE.Mesh(new THREE.BoxGeometry(3.2,.3,1.6),gs),3).position.y=2.42;}
 marca.reciclavel=ponto(isopor,0,0,0);marca.seco=ponto(secoIso,0,0,0);
 await respira();
 /* rack para 50 criotubos (141 x 92 x 56 mm, 5 x 10), que em alguns casos vai dentro do specimen bag */
@@ -234,9 +233,10 @@ fundo.frustumCulled=false;fundo.renderOrder=-10;fundo.layers.set(1);cena.add(fun
 const pts=(n,frag,vert,u)=>{const g=new THREE.BufferGeometry(),s=new Float32Array(n*4);for(let i=0;i<s.length;i++)s[i]=alea();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('s',new THREE.BufferAttribute(s,4));
  const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},px:{value:900},m:{value:nevoa},...u},vertexShader:vert,fragmentShader:frag}));m.frustumCulled=false;m.layers.set(1);cena.add(m);return m};
 const puf=c=>`uniform sampler2D m;varying float a;varying float r;void main(){vec2 p=gl_PointCoord-.5;p=mat2(cos(r),-sin(r),sin(r),cos(r))*p+.5;float k=texture2D(m,p).a*a;gl_FragColor=vec4(${c},k);}`;
-const bafo=()=>{const v=pts(260,puf('.90,.96,1.'),`attribute vec4 s;uniform float t,px,q;uniform vec3 o;varying float a;varying float r;void main(){float l=fract(s.x+t*(.05+.04*s.y));
+/* vapor: só o gelo seco solta */
+const bafo=()=>{const v=pts(390,puf('.90,.96,1.'),`attribute vec4 s;uniform float t,px,q;uniform vec3 o;varying float a;varying float r;void main(){float l=fract(s.x+t*(.05+.04*s.y));
  vec2 b=vec2((s.z-.5)*3.2,(s.w-.5)*1.6);vec2 d=normalize(b/vec2(1.6,.8)+vec2(.001));vec2 k=b+d*pow(l,1.2)*vec2(1.5,1.7);float y=.38*sin(min(l*3.,1.)*1.57)*(.5+.8*s.y)-3.6*pow(max(l-.3,0.),1.5);vec3 p=o+vec3(k.x,y,k.y);r=s.z*6.28+t*.1*(s.w-.5);
- a=q*smoothstep(0.,.14,l)*(1.-smoothstep(.45,1.,l));vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=px*(1.1+2.6*l)*(.7+.6*s.y)/-v.z;}`,{q:{value:0},o:{value:V3(0,3,0)}});v.renderOrder=12;return v},vapor=bafo(),fumo=bafo();
+ a=q*smoothstep(0.,.14,l)*(1.-smoothstep(.45,1.,l));vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=px*(1.1+2.6*l)*(.7+.6*s.y)/-v.z;}`,{q:{value:0},o:{value:V3(0,3,0)}});v.renderOrder=12;return v},fumo=bafo();
 const poeira=pts(90,puf('.93,.74,.62'),`attribute vec4 s;uniform float px,e;varying float a;varying float r;void main(){float l=clamp(e/(.7+.5*s.x),0.,1.);float g=s.y*6.283;vec2 d=vec2(cos(g),sin(g));vec2 b=d*vec2(2.05,1.25)/max(abs(d.x),abs(d.y));vec3 p=vec3(b.x+d.x*(1.-pow(1.-l,3.))*(1.+1.6*s.z),.12+.45*s.w*l,b.y+d.y*(1.-pow(1.-l,3.))*(1.+1.6*s.z));r=g;
  a=.34*smoothstep(0.,.05,l)*(1.-l);vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=px*(.6+1.7*l)/-v.z;}`,{e:{value:9}});poeira.renderOrder=12;
 const po=pts(46,`varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,.55,.42,a*smoothstep(.5,.36,d));}`,
@@ -279,14 +279,13 @@ function posa(dt){
  SA.g.position.set(ax,ay,az);SB.g.position.set(bx,cy2,bz);
  SA.g.rotation.y=-.10*b*(1-c);SB.g.rotation.y=.16*b;SA.poe(a(3.15,3.95,4,4.24));SA.forma(b,a(3.02,3.4,4.14,4.3));SB.forma(b,0);
  const g=a(1.35,2,4.1,4.45);
- frio.intensity=5*g;fundo.material.uniforms.g.value=.75*g*(1-.5*c);vapor.material.uniforms.q.value=.19*g*(1-.6*a(2.6,3.2,4.05,4.3));vapor.visible=vapor.material.uniforms.q.value>.008;vapor.material.uniforms.o.value.set(0,isopor.position.y+2.95,0);
- /* gelo seco: as mesmas animações, na caixa ao lado. Tampa, blocos, specimen bags e, no fim, o rack que sai do saco e se abre */
+ frio.intensity=5*g;fundo.material.uniforms.g.value=.75*g*(1-.5*c);
+ /* gelo seco: as mesmas animações, na caixa ao lado. Tampa, specimen bags e, no fim, o rack que sai do saco e se abre */
  seco.visible=dd>.002&&!ativo;SC.g.visible=SD.g.visible=seco.visible;
  secoIso.position.y=isopor.position.y;secoTampa.position.set(tampa.position.x,tampa.position.y,tampa.position.z);secoTampa.rotation.copy(tampa.rotation);
- {const q=a(1.45,2,4.2,4.5);for(const{l,m}of blocos){m.position.set(l*.8+l*(.06*q+.5*somG),2.62+(l>0?1.02:1.36)*q+7*somG,.25*q);m.rotation.set(rad(58)*q,l*-.16*q,l*-.12*q);m.visible=!semTopo&&somG<.99}}
  const r=a(3.15,3.95,4,4.24);SC.forma(b,a(3.02,3.4,4.14,4.3));SD.forma(b,0);SC.g.rotation.y=SA.g.rotation.y;SD.g.rotation.y=SB.g.rotation.y;
  {const v=suave(r*1.5),w=suave((r-.3)/.55);RA.g.position.set(0,.34+v*2.47,v*.34);RA.g.rotation.x=.3+v*.12;RA.g.scale.setScalar(1+v*.3);RA.lid.rotation.x=-rad(104)*w;RA.poe(clamp((r-.55)/.45,0,1))}
- fumo.visible=seco.visible&&dd>.3;fumo.material.uniforms.q.value=.34*suave((dd-.3)/.6)*(1-.65*a(2.4,3,4.05,4.3));
+ fumo.visible=seco.visible&&dd>.3;fumo.material.uniforms.q.value=.34*suave((dd-.3)/.6)*(1-.5*a(2.4,3,4.05,4.3));
  /* ensaio: sobe, cai, quica e recebe duas caixas em cima; ao sair, a pilha sobe e some do quadro */
  const s=ativo?ens:-1,qy=queda(s);emp=segue(emp,s<0?0:clamp((s-T2-.75)/1.15,0,1),dt/.9);pq=pq.map((v,i)=>segue(v,s<0?0:clamp((s-T2-.55-i*.55)/.85,0,1),dt/.5));
  treme=s>T2&&s<T2+.5?Math.exp(-(s-T2)*9)*sin((s-T2)*70)*.07:0;
@@ -324,7 +323,7 @@ function geral(ja,ritmo=1){passo=0;semTopo=p<1.4;cap=1;dur=parte(3,ja,ritmo);t0=
 const sonda=new THREE.Raycaster(),alvoRaio=V2(9,9),tmp=V3(0,0,0),mt=new THREE.Matrix4();sonda.layers.enableAll();
 function toca(x,y){alvoRaio.set((x+medida.sx)/W*2-1,1-(y+medida.sy)/H*2);sonda.setFromCamera(alvoRaio,cam);const q=sonda.intersectObjects([caixa,isopor,SA.saco,SB.saco,...(duo>.5?[seco,SC.saco,SD.saco]:[])],true).find(o=>o.object.userData.passo&&o.object.visible&&(isopor.visible||o.object.parent===caixa||o.object.parent.parent===caixa));return q?q.object.userData.passo:0}
 let sono=false;function mede(){if(sono)return;W=1920+2*medida.sx;H=1080+2*medida.sy;R.setPixelRatio(min(devicePixelRatio||1,TETO[nivel])*medida.s);R.setSize(W,H,false);cam.aspect=W/H;fundo.material.uniforms.a.value=W/1080;fundo.material.uniforms.c.value.set((1171+medida.sx)/W,.55);
- const px=H*R.getPixelRatio();vapor.material.uniforms.px.value=fumo.material.uniforms.px.value=poeira.material.uniforms.px.value=px*1.05;po.material.uniforms.px.value=px*2}
+ const px=H*R.getPixelRatio();fumo.material.uniforms.px.value=poeira.material.uniforms.px.value=px*1.05;po.material.uniforms.px.value=px*2}
 let soma2=0,cont=0;
 function quadro(t,dt,pula){agora=t;if(!ligado)return;if(nasce<0)nasce=t;
  /* aparelho lento: baixa a resolução interna em degraus e, no terceiro, tira o reflexo */
@@ -333,7 +332,7 @@ function quadro(t,dt,pula){agora=t;if(!ligado)return;if(nasce<0)nasce=t;
  kc=cap?max(kc0,suave(u*1.8)):alvo<=2?min(kc0,clamp((p-2)/.3,0,1)):kc0*(1-suave(u*1.4));
  if(passo===FIM&&u>=1){if(!ativo){ativo=true;ens=calmo.matches?9:0}else ens+=dt}
  if(!pega){dy+=vy*k60;dx+=vx*k60;vy*=.94**k60;vx*=.9**k60;const s=u<1?1-Math.exp(-dt*3.2):0;dy=lerp(dy,Math.round(dy/(PI*2))*PI*2,s);dx=lerp(dx,0,s)}
- posa(dt);mira(t,dt);vapor.material.uniforms.t.value=fumo.material.uniforms.t.value=po.material.uniforms.t.value=calmo.matches?7:t%600+20;
+ posa(dt);mira(t,dt);fumo.material.uniforms.t.value=po.material.uniforms.t.value=calmo.matches?7:t%600+20;
  {const d=o=>o.g.getWorldPosition(tmp).distanceToSquared(cam.position),v=d(SA)<d(SB);SA.ordem(v?8:4);SB.ordem(v?4:8);SC.ordem(v?8:4);SD.ordem(v?4:8)}
  if(!pula)R.render(cena,cam)}
 /* escondida atrás do filme do embarque, a caixa devolve a memória de vídeo (tela, reflexos e sombra): desenha uma vez em 8x8, com tudo à vista, para encolher também o que o three guarda por dentro. Ao voltar, retoma o tamanho antes de aparecer */
