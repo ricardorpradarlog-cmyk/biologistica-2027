@@ -1,5 +1,6 @@
 /* capa: a van chega na chuva, freia, e o farol acende o título. Arraste a van: a luz vai junto. */
 import {cena,G,Van,mundo,medida,lim,mix,calmo,avanca} from '../motor.js';
+import {publico,trocaPublico} from '../publico.js';
 const X=482,Y=889,L=968,FX=X+.4758*L,FY=Y-.1823*L,CX=1500,CY=560,RAIO=632;
 cena({id:'capa',nome:'Capa',rodape:false,vanLivre:true,
  fundo:'<div class="estrada"></div>',
@@ -19,8 +20,11 @@ cena({id:'capa',nome:'Capa',rodape:false,vanLivre:true,
   .cheia,.mus,.troca{height:68px;padding:0 18px;border-radius:8px;font-size:26px;font-weight:600;pointer-events:auto;transition:color .2s}
   @media(hover:hover) and (pointer:fine){.cheia:hover,.mus:hover,.troca:hover{color:var(--VM)}}
   .halo{position:absolute;left:-900px;top:-900px;width:1800px;height:1800px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,241,210,.62) 66%,rgba(255,232,184,.26) 78%,rgba(255,220,160,0));pointer-events:none}
+  .pub{position:relative;pointer-events:auto!important;margin-left:22px;font-size:22px;font-weight:600;color:var(--LU2);text-decoration:underline;text-underline-offset:5px}
   .van{z-index:2}`,
- monta(c){c.luz={r:0,x:FX,y:FY,d:0};c.halo=c.$('.halo');c.claro=c.$('.claro');c.g=new Van(c.corpo,{w:L,x:-900,y:Y});c.chao=0;c.acesa=1;
+ monta(c){const p=c.$('.pe p');if(publico.id!=='completa'){p.textContent=publico.nome+' · 2027';p.style.color='var(--AM)'}
+  if(!publico.travado){const b=document.createElement('button');b.type='button';b.className='pub';b.textContent='Trocar tipo de cliente';p.append(b);c.on(b,'click',trocaPublico)}
+  c.luz={r:0,x:FX,y:FY,d:0};c.halo=c.$('.halo');c.claro=c.$('.claro');c.g=new Van(c.corpo,{w:L,x:-900,y:Y});c.chao=0;c.acesa=1;
   const t=c.chuva=c.tela(1920,1080,{pai:c.fundo,max:1});t.gotas=Array.from({length:170},()=>({x:Math.random()*2300-200,y:Math.random()*1080,z:.35+Math.random()*.9}));
   c.on('.ir','click',avanca);c.on('.mus','click',()=>import('../som.js').then(m=>m.alterna()));c.on('.troca','click',()=>window.musica?.trocar());import('../som.js').then(m=>m.pinta()).catch(()=>0);const ch=c.$('.cheia');ch.hidden=!document.fullscreenEnabled;c.on(ch,'click',()=>document.querySelector('#cheia').onclick());document.addEventListener('fullscreenchange',c.cheiaMuda=()=>{ch.hidden=!!document.fullscreenElement});
   c.arrasta(c.g.el,{eixo:'x',inicio(){G.killTweensOf(c.g);G.killTweensOf(c.luz);c.tl?.progress(1);c.x0=c.g.x},

@@ -1,6 +1,7 @@
 /* menu: seis janelas com profundidade. O cartão inclina com o mouse, a foto anda ao contrário do texto e uma luz âmbar segue o ponteiro.
    Cada foto tem um gesto próprio; no Radar, a van anda de verdade. */
 import {borra} from '../borra.js';
+import {mostra} from '../publico.js';
 import {cena,G,medida,onde,lim,mix,calmo,vai} from '../motor.js';
 const L=576,A=350,FX=22,FY=15,LL=L+2*FX,AA=A+2*FY;            // cartão e a folga da foto em volta dele
 const CAR=[['hospitais','Hospitais','Amostras, medicamentos e CME','k_medic'],['laboratorios','Laboratórios','Da coleta à área técnica','k_tubos'],['hemocentros','Hemocentros','Sangue e hemocomponentes','k_sangue'],
@@ -56,6 +57,8 @@ cena({id:'menu',nome:'Menu',
    c.on(e,'pointermove',v=>{if(v.pointerType==='touch')return;const r=e.getBoundingClientRect(),a=lim((v.clientX-r.left)/r.width,0,1),b=lim((v.clientY-r.top)/r.height,0,1);o.ax=a*2-1;o.ay=b*2-1;o.mx=a*L;o.my=b*A});
    c.on(e,'pointerleave',()=>{o.ah=o.ax=o.ay=0});c.on(e,'focus',()=>{if(e.matches(':focus-visible'))o.ah=1});c.on(e,'blur',()=>{o.ah=0});
    c.on(e,'click',()=>{const d=e.dataset.vai;setTimeout(()=>vai(d,{abre:e}),0)});return o});
+  /* só os setores do público; quando sobram poucos, os cartões ficam numa fileira centrada */
+  const ficam=c.car.filter(o=>!(o.fora=!mostra(o.e.dataset.vai)));if(ficam.length<c.car.length){c.car.forEach(o=>{if(o.fora)o.e.style.display='none'});ficam.forEach((o,k)=>{o.e.style.left=(960-(ficam.length*600-24)/2+k*600)+'px';o.e.style.top='384px'})}
   c.$$('.ata').forEach(e=>c.on(e,'click',()=>{const d=e.dataset.vai;setTimeout(()=>vai(d),0)}))},
  entra(c,{dir}){const s=dir<0?-1:1,tl=G.timeline();for(const o of c.car){o.ax=o.ay=o.x=o.y=o.h=o.ah=0;o.novo=true}
   tl.add(c.titulo('h2',{dur:.9}),0);
@@ -73,5 +76,5 @@ cena({id:'menu',nome:'Menu',
    const s=`${o.x.toFixed(3)},${o.y.toFixed(3)},${o.h.toFixed(3)},${o.lx.toFixed(1)},${o.ly.toFixed(1)}`;if(s!==o.s){o.s=s;o.c3.style.transform=o.h||Math.abs(o.x)+Math.abs(o.y)>.002?`rotateX(${(-o.y*6.5).toFixed(2)}deg) rotateY(${(o.x*8).toFixed(2)}deg) scale(${(1+.018*o.h).toFixed(4)})`:'';
     o.foto.style.transform=`translate(${(-o.x*15).toFixed(1)}px,${(-o.y*10).toFixed(1)}px)`;o.txt.style.transform=`translate(${(o.x*10).toFixed(1)}px,${(o.y*6).toFixed(1)}px)`;o.luz.style.transform=`translate(${o.lx.toFixed(1)}px,${o.ly.toFixed(1)}px)`;o.luz.style.opacity=o.h.toFixed(3);o.borda.style.opacity=(.75*o.h).toFixed(3)}
    /* gestos a 30 quadros quando ninguém aponta, a 60 no cartão apontado */
-   if(!o.pronto||pula||(!o.novo&&(seco||(!o.h&&(c.n+o.i)%2))))continue;o.novo=false;GESTO[o.i](o.cv.g,o.im,seco?1.05:t,o.h,c)}}
+   if(o.fora||!o.pronto||pula||(!o.novo&&(seco||(!o.h&&(c.n+o.i)%2))))continue;o.novo=false;GESTO[o.i](o.cv.g,o.im,seco?1.05:t,o.h,c)}}
 });
