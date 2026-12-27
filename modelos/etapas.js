@@ -56,8 +56,8 @@ export function etapas(op){const N=op.passos.length,U=op.ultima??N-1;return{op,
   c.bts.forEach((b,j)=>j?b.removeAttribute('aria-current'):b.setAttribute('aria-current','step'));G.set(c.risca,{x:c.bts[0].offsetLeft+12,scaleX:(c.bts[0].offsetWidth-24)/100,opacity:1});
   if(c.m){G.set(c.molde,{opacity:1});G.set(c.img,{autoAlpha:0});c.m.liga();c.m.ir(0,true)}else{G.set(c.molde,{opacity:0});G.set(c.img,{autoAlpha:1});c.depois(calmo.matches?.1:1.05,()=>{c.carrega()})}
   /* ninguém mexeu: a peça se abre sozinha e mostra o conjunto */
-  if(!passo){const espera=()=>{c.auto=c.depois(4.4,()=>{if(c.n||c.geral)return;c.m||c.semGL?c.vaGeral():espera()})};espera()}
-  const tl=G.timeline().add(c.titulo(c.h),0).add(c.chega(c.p,{y:26}),.16).add(c.chega('.lado',{y:30,passo:{each:.08,ease:'power1.out'}}),.26).add(c.chega('.etapas',{y:-18}),.34);op.entra?.(c,tl);return tl},
+  if(!passo&&!op.semGeral){const espera=()=>{c.auto=c.depois(4.4,()=>{if(c.n||c.geral)return;c.m||c.semGL?c.vaGeral():espera()})};espera()}
+  const tl=G.timeline().add(c.titulo(c.h),0).add(c.chega(c.p,{y:26}),.16).add(c.$('.lado')?c.chega('.lado',{y:30,passo:{each:.08,ease:'power1.out'}}):[],.26).add(c.chega('.etapas',{y:-18}),.34);op.entra?.(c,tl);return tl},
  passo(c,n,{ja}){c.vaPara(n,ja)},
  quadro(c,t,dt){const m=c.m;if(c.n>U){c.sono=(c.sono||0)+dt;if(c.sono>1.2)m?.dorme?.(true);op.quadro?.(c,t,dt);return}c.sono=0;if(!m)return;m.dorme?.(false);const pula=!!window.motor.pula;m.quadro(t,dt,pula);op.quadro?.(c,t,dt);
   const on=m.chegou&&m.defrente&&c.rot.length>0&&!c.tt?.isActive()?1:0;if(on!==c.vis){c.vis=on;c.faz(()=>{G.to(c.marcas,{autoAlpha:on,duration:on?.35:.18,ease:'none',overwrite:true})})}
