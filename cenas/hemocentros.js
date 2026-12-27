@@ -44,7 +44,7 @@ function pendulo(c,t,dt){const b=c.b,u=c.f.u,parado=calmo.matches,n=Math.max(1,M
 const E=etapas({
   importa:()=>import('../modelos/sangue.js'),alt:'O caminho do sangue doado em 3D: coleta, amostras para sorologia, separação em componentes, a embalagem de cada um e a entrega. Arraste para girar.',
   semGeral:true,titulo:'A doação<br>não se repete.',frase:'Sangue, hemocomponentes e hemoderivados, cada um na sua faixa de temperatura.',
-  passos:[{nome:'Hemocentros',m:[]},
+  passos:[{nome:'Visão geral',m:[]},
    {nome:'Doação',h:'Uma doação:<br>bolsa e tubos.',p:'Na coleta saem a bolsa de sangue total e as amostras do mesmo doador, com a mesma identificação.',m:[['Sangue total','a 22 °C se for gerar plaquetas, ou de 1 a 10 °C; até 18 horas até o processamento','d1'],['Amostras','tubos que seguem para os exames','d2']]},
    {nome:'Sorologia',h:'Antes de tudo,<br>os exames.',p:'As amostras vão ao laboratório. O sangue só chega ao paciente com resultado não reagente.',sob:{w:290,y:768},m:[['Amostras','identificadas com o número da bolsa','s1'],['UN 3373','embalagem tripla em caixa térmica, na temperatura do exame','s2']]},
    {nome:'Transporte',h:'Da coleta<br>ao laboratório.',p:'As amostras seguem identificadas, em embalagem tripla dentro da caixa térmica. O resultado libera a bolsa.',m:[]},
@@ -59,7 +59,7 @@ const E=etapas({
   zera(c){capa(c,true,true);papel(c,'triagem',false,true);papel(c,'envio',false,true);c.rota.mostra(null,true)}
 });
 
-cena({id:'hemocentros',nome:'Hemocentros',passos:8,
+cena({id:'hemocentros',nome:'Bancos de sangue e hemocentros',passos:8,
  fundo:`<div class="veu"></div><div class="base"></div><button class="bolsa" type="button" aria-label="Balançar a bolsa de sangue"></button>`,
  html:`<div class="a marcas"><svg aria-hidden="true"></svg></div>
   <div class="a fala" style="left:72px;top:150px;width:1060px" aria-live="polite"><h2 style="font-size:112px"></h2><p style="margin-left:4px"></p></div>
@@ -99,5 +99,7 @@ cena({id:'hemocentros',nome:'Hemocentros',passos:8,
   const tl=E.entra(c,o),cheia=medida.cobre>1.1;if(!o.passo)c.dica('Arraste a bolsa',cheia?566:1592,cheia?648:392,{espera:2.2});
   return tl.add(c.chega('.cond',{y:26}),.24).add(c.chega('.clientes',{y:34,dur:.85}),.34)},
  quadro(c,t,dt){if(!c.n)pendulo(c,t,dt);c.rota.quadro(dt);E.quadro(c,t,dt)},
- fim(c){c.rota?.mata();c.rota=null;E.fim(c)}
+ fim(c){c.rota?.limpa?.();E.fim(c)},
+ /* só desfaz de vez quando a tela sai da memória */
+ solta(c){c.rota?.mata();c.rota=null}
 });

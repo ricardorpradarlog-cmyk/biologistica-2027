@@ -4,7 +4,7 @@ import {borra} from '../borra.js';
 import {mostra} from '../publico.js';
 import {cena,G,medida,onde,lim,mix,calmo,vai} from '../motor.js';
 const L=576,A=350,FX=22,FY=15,LL=L+2*FX,AA=A+2*FY;            // cartão e a folga da foto em volta dele
-const CAR=[['hospitais','Hospitais','Amostras, medicamentos e CME','k_medic'],['laboratorios','Laboratórios','Da coleta à área técnica','k_tubos'],['hemocentros','Hemocentros','Sangue e hemocomponentes','k_sangue'],
+const CAR=[['hospitais','Hospitais','Amostras, medicamentos e CME','k_medic'],['laboratorios','Laboratórios','Da coleta à área técnica','k_tubos'],['hemocentros','Bancos de sangue<br>e hemocentros','Sangue e hemocomponentes','k_sangue'],
  ['reproducao','Reprodução humana','Embriões, óvulos e sêmen','k_embriao2'],['pesquisa','Pesquisa e saúde pública','Insumos e vacinas','k_vacina'],['radar','Radar','Acompanhe em tempo real','noite']];
 const ATA=[['validacao','Validação'],['documentos','Documentos'],['diretrizes','Diretrizes']];
 const suave=t=>t*t*(3-2*t),deg=(a,b,x)=>suave(lim((x-a)/(b-a),0,1));
@@ -51,6 +51,8 @@ cena({id:'menu',nome:'Menu',
   c.m.farol=oco(300,124,g=>{const r=g.createRadialGradient(6,62,2,6,62,292);r.addColorStop(0,'rgba(255,240,205,.8)');r.addColorStop(.25,'rgba(255,226,170,.36)');r.addColorStop(1,'rgba(255,214,150,0)');g.filter='blur(5px)';g.fillStyle=r;g.beginPath();g.moveTo(4,56);g.lineTo(300,4);g.lineTo(300,120);g.lineTo(4,68);g.closePath();g.fill();borra(g,5)});
   c.m.sombra=oco(366,161,g=>{g.filter='blur(13px)';g.fillStyle='rgba(8,1,4,.95)';g.beginPath();g.roundRect(24,20,318,118,26);g.fill();borra(g,13)});
   c.van2=new Image();c.van2.src='img/van-lado.webp';c.roda=new Image();c.roda.src='img/van-aro.webp';
+   /* título em duas linhas: sobe uma linha para o texto de baixo ficar no mesmo lugar */
+  c.$$('.txt b br').forEach(e=>e.closest('.txt').style.top='190px');
   c.car=c.$$('.cartao').map((e,i)=>{const q=s=>e.querySelector(s),im=new Image();im.src=`img/${CAR[i][3]}.webp`;const o={e,i,im,pronto:false,foto:q('.foto'),c3:q('.corpo3'),luz:q('.brilho'),txt:q('.txt'),borda:q('.borda'),ax:0,ay:0,x:0,y:0,lx:L/2,ly:A/2,mx:L/2,my:A/2,h:0,ah:0};
    o.cv=c.tela(LL,AA,{pai:o.foto,max:1.5});im.decode().then(()=>{o.pronto=true;o.novo=true}).catch(()=>0);
    c.on(e,'pointerenter',v=>{o.ah=1;if(!o.h){const r=e.getBoundingClientRect();o.lx=(v.clientX-r.left)/r.width*L;o.ly=(v.clientY-r.top)/r.height*A}});
