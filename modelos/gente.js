@@ -49,7 +49,7 @@ export class Pessoa{
   for(let i=1;i<5;i++)for(const k of['','1','2']){const o=this.b[`${s}_Finger${i}${k}`];if(o)o.rotateZ(w*(k?.34:.16))}H.updateMatrixWorld(true)}
 }
 /* caixa com tampa e alças: vermelha para o contaminado, creme para o esterilizado */
-function caixa(cor,tampa,alca,selo){const g=new T.Group(),L=.56,P=.42,A=.33,M=(c,r=.55)=>new T.MeshStandardMaterial({color:c,roughness:r}),corpo=M(cor),tp=M(tampa,.5),al=M(alca,.6);
+export function caixa(cor,tampa,alca,selo){const g=new T.Group(),L=.56,P=.42,A=.33,M=(c,r=.55)=>new T.MeshStandardMaterial({color:c,roughness:r}),corpo=M(cor),tp=M(tampa,.5),al=M(alca,.6);
  const arr=(w,h,d,r,m)=>{const s=new T.Shape(),x=w/2-r,y=d/2-r;s.absarc(x,y,r,0,PI/2);s.absarc(-x,y,r,PI/2,PI);s.absarc(-x,-y,r,PI,1.5*PI);s.absarc(x,-y,r,1.5*PI,2*PI);const e=new T.ExtrudeGeometry(s,{depth:h-.016,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:2,curveSegments:5});e.rotateX(-PI/2);e.translate(0,.008,0);return new T.Mesh(e,m)};
  const c=arr(P-.03,A-.06,L-.03,.035,corpo);g.add(c);const t=arr(P,.062,L,.04,tp);t.position.y=A-.066;g.add(t);const f=arr(P-.012,.022,L-.012,.036,tp);f.position.y=.03;g.add(f);
  for(const s of[1,-1]){const h=new T.Mesh(new T.TorusGeometry(.062,.0125,6,14,PI),al);h.scale.set(1.15,.8,1);h.position.set(0,A*.66,s*(L/2-.008));h.rotation.z=PI;g.add(h)}
