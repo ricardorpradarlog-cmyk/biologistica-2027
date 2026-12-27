@@ -131,7 +131,7 @@ function escreve(v,vivo=1){const s=(v<0?'−':'')+abs(v).toFixed(1).replace('.',
  g.fillStyle='#0d1417';g.beginPath();g.roundRect(44,146,w-88,376,26);g.fill();g.fillStyle='#d9f2ff';g.font='700 134px Mona,Arial';g.fillText(s,w/2-6,356);g.font='600 62px Mona,Arial';g.fillText('°C',w/2,456);
  g.fillStyle=vivo?'#ff5a4c':'#5d6b70';g.beginPath();g.arc(92,192,15,0,7);g.fill();g.fillStyle='#8fa9b3';g.font='600 38px Mona,Arial';g.textAlign='left';g.fillText('gravando',120,206);
  for(const x of[168,392]){g.fillStyle='#d5dbdd';g.beginPath();g.roundRect(x-94,590,188,112,56);g.fill()}g.fillStyle='#3a474c';g.beginPath();g.moveTo(150,620);g.lineTo(196,646);g.lineTo(150,672);g.fill();g.fillRect(370,624,44,44);visorT.needsUpdate=true}
-escreve(-178);
+escreve(-193);
 {const b=caixa(.64,.94,.18,.09,plast);soma(dl,b,6);const f=new THREE.Mesh(new THREE.PlaneGeometry(.55,.8),F('#fff',.3,0,{map:visorT,clearcoat:.8,clearcoatRoughness:.12}));f.position.z=.0925;soma(dl,f,6);f.castShadow=false;
  const e=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.12,18),preto);e.rotation.z=PI/2;e.position.set(.37,-.26,0);soma(dl,e,6);marca.logger=ponto(dl,.3,.2,.1)}
 /* fio: refeito só quando o aparelho se mexe */
