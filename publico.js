@@ -2,18 +2,20 @@
    ?cliente=xxx  link enviado ao cliente: só o setor dele, sem opção de trocar.
    ?publico=xxx  escolhido na tela inicial: dá para trocar pela capa.
    sem nada     a apresentação pergunta antes de começar. */
-export const ORDEM=['capa','numeros','evolucao','operacoes','unidades','desafio','menu','hospitais','cme','laboratorios','hemocentros','reproducao','pesquisa','radar','lacre','temperatura','respostas','licencas','atestados','comecamos','validacao','documentos','diretrizes','contato'];
-const SETORES=['hospitais','cme','laboratorios','hemocentros','reproducao','pesquisa'];
+export const ORDEM=['capa','numeros','evolucao','operacoes','unidades','desafio','menu','hospitais','cme','laboratorios','hemocentros','reproducao','medicamentos','pesquisa','radar','lacre','temperatura','respostas','licencas','atestados','comecamos','validacao','documentos','diretrizes','contato'];
+const SETORES=['hospitais','cme','laboratorios','hemocentros','reproducao','medicamentos','pesquisa'];
 export const PUBLICOS={
   hemocentros:{img:'k_sangue',nome:'Bancos de sangue e hemocentros',resumo:'Sorologia e hemocomponentes',telas:['hemocentros']},
-  hospitais:{img:'k_medic',nome:'Hospitais',resumo:'Material esterilizado e análises clínicas',telas:['hospitais','cme','laboratorios']},
+  hospitais:{img:'k_hosp',nome:'Hospitais',resumo:'Material esterilizado e análises clínicas',telas:['hospitais','cme','laboratorios']},
   laboratorios:{img:'k_tubos',nome:'Laboratórios de análises clínicas',resumo:'Da coleta à área técnica',telas:['laboratorios']},
   reproducao:{img:'k_embriao2',nome:'Reprodução humana',resumo:'Embriões, óvulos e sêmen',telas:['reproducao']},
-  medicamentos:{img:'k_vacina',nome:'Medicamentos, vacinas e pesquisa',resumo:'Insumos, vacinas e estudos clínicos',telas:['pesquisa']},
+  medicamentos:{img:'k_medic',nome:'Farmacêuticas e medicamentos',resumo:'Medicamentos, vacinas e pesquisa clínica',telas:['medicamentos','pesquisa']},
   completa:{img:'van-lado',nome:'Apresentação completa',resumo:'Todos os setores',telas:SETORES}};
 export const publico={id:'completa',travado:false,...PUBLICOS.completa};
 export const mostra=id=>!SETORES.includes(id)||publico.telas.includes(id);
-export const mini=id=>ORDEM.indexOf(id);                 // posição da miniatura em img/mini.webp
+/* posição de cada tela em img/mini.webp (6 por linha): tela nova entra no fim */
+const MINIS=[...ORDEM.filter(id=>id!=='medicamentos'),'medicamentos'];
+export const mini=id=>MINIS.indexOf(id);
 const poe=(id,travado)=>{Object.assign(publico,PUBLICOS[id],{id,travado});document.documentElement.dataset.publico=id};
 /* volta à pergunta inicial */
 export const trocaPublico=()=>{location.href=location.href.split(/[?#]/)[0]};
