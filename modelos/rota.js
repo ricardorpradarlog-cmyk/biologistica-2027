@@ -181,6 +181,7 @@ export function Rota(raiz){
           G.to(q.tela,{autoAlpha:1,duration:ja||calmo.matches?0:.5})}
         else if(q.ativo)G.to(q.tela,{autoAlpha:0,duration:ja||calmo.matches?0:.25,onComplete:()=>para(q)});else G.set(q.tela,{autoAlpha:0})}
       atual=nome?P[nome]:null},
+    limpa(){for(const q of Object.values(P)){G.killTweensOf(q.tela);para(q);G.set(q.tela,{autoAlpha:0})}atual=null},
     repete(){atual?.tl?.restart()},
     busca(t){atual?.tl?.pause(t,false);if(atual){atual.van.px=atual.van.x}},
     quadro(dt){for(const q of Object.values(P))if(q.ativo){q.van.quadro(dt);if(tela3.parentNode===q.tela)dupla?.quadro(q.E,dt)}},
