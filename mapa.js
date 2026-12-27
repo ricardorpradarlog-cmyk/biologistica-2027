@@ -1,5 +1,6 @@
 /* mapa.js: o mapa da viagem. A câmera sobe e mostra todas as telas na mesma estrada; escolha uma e ela desce. */
 import {G,palco,vai,cenas,atualId,calmo,medida,toque} from './motor.js';
+import {mini} from './publico.js';
 const CURTO={pesquisa:'Pesquisa',unidades:'Unidades',lacre:'Do lacre à assinatura',licencas:'Embalagens',respostas:'Seis perguntas',documentos:'Documentos',atestados:'Atestados'};
 const COL=6,PX=292,PY=238,X0=104,Y0=70,LW=252,LH=142,FIO=LH+20;      // miniaturas e estrada
 let el,ruas,van,comp=[],aberto=false,foco=0,tl;
@@ -7,7 +8,7 @@ const pos=i=>{const l=Math.floor(i/COL),c=i%COL,k=l%2?COL-1-c:c;return{l,k,x:X0+
 function monta(){const C=cenas(),nl=Math.ceil(C.length/COL);el=document.createElement('div');el.id='mapa';el.setAttribute('role','dialog');el.setAttribute('aria-label','Mapa da viagem');
   let d='';for(let l=0;l<nl;l++){const y=Y0+l*PY+FIO,a=X0-10,b=X0+(COL-1)*PX+LW+10,[p,q]=l%2?[b,a]:[a,b],s=l%2?-1:1;d+=l?`L${p} ${y}`:`M${p} ${y}`;d+=`L${q} ${y}`;if(l<nl-1)d+=`C${q+s*86} ${y} ${q+s*86} ${y+PY} ${q} ${y+PY}`}
   document.head.append(Object.assign(document.createElement('style'),{textContent:CSS}));
-  el.innerHTML=`<div class="m-fundo"></div><div class="m-mundo"><svg width="1920" height="1080" aria-hidden="true"><path class="m-b" d="${d}"/><path class="m-t" d="${d}"/></svg>${C.map((c,i)=>{const p=pos(i);return`<button type="button" data-i="${i}" style="left:${p.x}px;top:${p.y}px"><i style="background-position:${(i%6)*20}% ${Math.floor(i/6)*100/3}%"></i><span><b>${i+1}</b>${CURTO[c.id]||c.nome}</span></button>`}).join('')}<img class="m-van" src="img/van-topo-p.webp" alt=""></div><p class="m-a">${toque?'Toque numa tela para ir até ela. Deslize para o lado para avançar ou voltar.':'Setas avançam e voltam. M abre o menu e F põe em tela cheia.'}</p><button type="button" class="m-x">Fechar</button>`;
+  el.innerHTML=`<div class="m-fundo"></div><div class="m-mundo"><svg width="1920" height="1080" aria-hidden="true"><path class="m-b" d="${d}"/><path class="m-t" d="${d}"/></svg>${C.map((c,i)=>{const p=pos(i);return`<button type="button" data-i="${i}" style="left:${p.x}px;top:${p.y}px"><i style="background-position:${(mini(c.id)%6)*20}% ${Math.floor(mini(c.id)/6)*100/3}%"></i><span><b>${i+1}</b>${CURTO[c.id]||c.nome}</span></button>`}).join('')}<img class="m-van" src="img/van-topo-p.webp" alt=""></div><p class="m-a">${toque?'Toque numa tela para ir até ela. Deslize para o lado para avançar ou voltar.':'Setas avançam e voltam. M abre o menu e F põe em tela cheia.'}</p><button type="button" class="m-x">Fechar</button>`;
   palco.append(el);ruas=el.querySelector('.m-t');van=el.querySelector('.m-van');
   /* comprimento da estrada até cada parada */
   const T=ruas.getTotalLength(),alvo=C.map((_,i)=>{const p=pos(i);return[p.x+LW/2,p.y+FIO]});let i=0,s=0;for(let u=0;u<=T&&i<C.length;u+=3){const q=ruas.getPointAtLength(u);if(Math.abs(q.y-alvo[i][1])<2&&(pos(i).l%2?q.x<=alvo[i][0]:q.x>=alvo[i][0])){comp[i++]=u}}ruas.dataset.t=T;
