@@ -25,6 +25,7 @@ export const CSS=`
  .marcas.geral p{font-size:27px}.marcas.geral p b{font-size:34px;font-stretch:115%;letter-spacing:-.03em;line-height:1.2;margin-bottom:.1em}.marcas.geral p:first-of-type b{color:var(--AM)}
  /* legenda embaixo de cada peça, sem linha */
  .marcas.sob p{padding:12px 16px 14px;border-radius:8px;background:rgba(20,4,10,.8);text-align:center;font-size:24px}.marcas.sob p b{font-size:32px;font-stretch:112%;letter-spacing:-.025em;line-height:1.2;color:var(--AM)}
+ .marcas.sob.linha p{white-space:nowrap;padding:8px 14px 10px}.marcas.sob.linha p b{display:inline;margin-right:.45em;font-size:29px}
  .corte{font-size:24px;line-height:1.3;color:var(--AP);text-align:right}`;
 /* op: {importa, passos[{nome,h,p,m}], geral{m}, titulo, frase, larg{etapa,geral}, lim(n,geral), reserva, espera, ultima}. ultima: última etapa que usa o modelo; as seguintes são mostradas pela própria tela */
 export function etapas(op){const N=op.passos.length,U=op.ultima??N-1;return{op,
@@ -34,7 +35,7 @@ export function etapas(op){const N=op.passos.length,U=op.ultima??N-1;return{op,
   c.nav=c.$('.etapas');c.nav.innerHTML='<i></i>'+op.passos.map((s,i)=>`<button type="button" data-i="${i}">${s.nome}</button>`).join('');c.bts=[...c.nav.querySelectorAll('button')];c.risca=c.nav.firstChild;
   c.fala=c.$('.fala');c.h=c.fala.querySelector('h2');c.p=c.fala.querySelector('p');c.marcas=c.$('.marcas');c.fio=c.marcas.querySelector('svg');c.rot=[];c.geral=false;
   /* rótulos de uma etapa: nome em destaque, frase curta e a linha até a peça */
-  c.rotula=()=>{const m=(c.geral?op.geral:op.passos[c.n]).m||[];c.marcas.querySelectorAll('p').forEach(e=>e.remove());c.fio.innerHTML='';c.marcas.classList.toggle('geral',c.geral);const sob=c.sob=c.geral?0:op.passos[c.n].sob||0;c.marcas.classList.toggle('sob',!!sob);const w=c.geral?op.larg.geral:sob?sob.w:op.larg.etapa;
+  c.rotula=()=>{const m=(c.geral?op.geral:op.passos[c.n]).m||[];c.marcas.querySelectorAll('p').forEach(e=>e.remove());c.fio.innerHTML='';c.marcas.classList.toggle('geral',c.geral);const sob=c.sob=c.geral?0:op.passos[c.n].sob||0;c.marcas.classList.toggle('sob',!!sob);c.marcas.classList.toggle('linha',!!sob.linha);const w=c.geral?op.larg.geral:sob?sob.w:op.larg.etapa;
    c.rot=m.map(([a,b,q])=>{const e=document.createElement('p');e.style.width=w+'px';e.innerHTML=`<b></b>`;e.firstChild.textContent=a;e.append(b);c.marcas.append(e);const l=document.createElementNS(NS,'line'),o=document.createElementNS(NS,'circle');o.setAttribute('r',6);if(q&&!sob)c.fio.append(l,o);return{e,l,o,q,h:e.offsetHeight}});c.rw=w;c.vis=0;G.set(c.marcas,{autoAlpha:0})};
   c.escreve=(h,p,ja)=>{const a=[c.h,c.p],f=()=>{c.h.innerHTML=h;c.p.innerHTML=p;c.fala.classList.toggle('etapa',c.n>0);op.texto?.(c,c.n);c.rotula()};G.killTweensOf(a);c.tt?.kill();if(ja||calmo.matches){f();G.set(a,{autoAlpha:1,y:0});return}
    c.tt=G.timeline().to(a,{autoAlpha:0,y:10,duration:.2,ease:'power1.out'}).add(f).fromTo(a,{autoAlpha:0,y:20},{autoAlpha:1,y:0,duration:.6,stagger:.07,ease:'sai'})};
