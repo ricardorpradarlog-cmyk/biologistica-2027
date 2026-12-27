@@ -176,6 +176,18 @@ const SA=saco(),SB=saco();SA.poe(0);SB.poe(0);
 marca.zip=ponto(SA.g,1.06,2.24,.03);marca.manta=ponto(SA.g,.7,.1,.3);marca.saco=ponto(SA.g,.76,.75,.2);marca.tubo=ponto(cena,0,0,0);
 await respira();
 
+/* segunda caixa da etapa Insumo refrigerante: a versão congelada, com gelo seco. Entra pela direita e fica ao lado da primeira */
+const seco=new THREE.Group(),secoIso=new THREE.Group(),secoTampa=new THREE.Group(),blocos=[];seco.visible=false;cena.add(seco);
+{const q=papelao(seco);q.t.visible=false;for(const f of q.l){const v=f.lg?(f.s>0?rad(222):rad(150)):(f.s>0?rad(205):rad(168));f.lg?f.b.rotation.x=f.s*v:f.b.rotation.z=-f.s*v}
+ seco.add(secoIso);secoIso.position.y=4.16;for(const o of isopor.children)if(o.isMesh&&o.userData.passo===2)soma(secoIso,new THREE.Mesh(o.geometry,eps),2);for(const o of tampa.children)if(o.isMesh)soma(secoTampa,new THREE.Mesh(o.geometry,eps),2);secoIso.add(secoTampa);
+ const geada=repete(tex(256,256,(g,w,h)=>{g.fillStyle='#999';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle=`rgba(${alea()>.5?'255,255,255':'60,60,60'},${alea()*.3})`;g.beginPath();g.arc(alea()*w,alea()*h,.6+alea()*3.2,0,7);g.fill()}}),1.6,1.6),
+  gs=F('#f3f9ff',.62,0,{bumpMap:geada,bumpScale:1.6,emissive:'#9fc4dc',emissiveIntensity:.13,clearcoat:.25,clearcoatRoughness:.6}),n=430,pd=soma(secoIso,new THREE.InstancedMesh(new THREE.CapsuleGeometry(.092,.2,5,12),gs,n),3),o=new THREE.Object3D(),cl=new THREE.Color();
+ for(let i=0;i<n;i++){const x=(alea()*2-1)*1.5,z=(alea()*2-1)*.72,m=(1-(x/1.62)**2)*(1-(z/.86)**2);o.position.set(x,2.5+alea()*.24+m*.52*(.55+.45*alea()),z);o.rotation.set(alea()*6.3,alea()*6.3,alea()*6.3);o.scale.setScalar(.82+alea()*.42);o.updateMatrix();pd.setMatrixAt(i,o.matrix);pd.setColorAt(i,cl.setScalar(.86+alea()*.14))}
+ soma(secoIso,new THREE.Mesh(new THREE.BoxGeometry(3.2,.3,1.6),gs),3).position.y=2.42;
+ const gB=moldura(1.34,.86,.07,[[.43,0],[0,0,.05],[0,.36,.05],[.43,.36]]);for(const l of[-1,1])blocos.push({l,m:soma(secoIso,new THREE.Mesh(gB,gs),3)})}
+marca.reciclavel=ponto(isopor,0,0,0);marca.seco=ponto(secoIso,0,0,0);
+await respira();
+
 /* ---------- chão, fundo, névoa ---------- */
 const chao=new Reflector(new THREE.PlaneGeometry(44,44),{textureWidth:1024,textureHeight:1024,multisample:2,clipBias:.003,shader:{name:'chao',
  uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},f:{value:.24}},
@@ -200,9 +212,9 @@ fundo.frustumCulled=false;fundo.renderOrder=-10;fundo.layers.set(1);cena.add(fun
 const pts=(n,frag,vert,u)=>{const g=new THREE.BufferGeometry(),s=new Float32Array(n*4);for(let i=0;i<s.length;i++)s[i]=alea();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('s',new THREE.BufferAttribute(s,4));
  const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},px:{value:900},m:{value:nevoa},...u},vertexShader:vert,fragmentShader:frag}));m.frustumCulled=false;m.layers.set(1);cena.add(m);return m};
 const puf=c=>`uniform sampler2D m;varying float a;varying float r;void main(){vec2 p=gl_PointCoord-.5;p=mat2(cos(r),-sin(r),sin(r),cos(r))*p+.5;float k=texture2D(m,p).a*a;gl_FragColor=vec4(${c},k);}`;
-const vapor=pts(260,puf('.90,.96,1.'),`attribute vec4 s;uniform float t,px,q;uniform vec3 o;varying float a;varying float r;void main(){float l=fract(s.x+t*(.05+.04*s.y));
+const bafo=()=>{const v=pts(260,puf('.90,.96,1.'),`attribute vec4 s;uniform float t,px,q;uniform vec3 o;varying float a;varying float r;void main(){float l=fract(s.x+t*(.05+.04*s.y));
  vec2 b=vec2((s.z-.5)*3.2,(s.w-.5)*1.6);vec2 d=normalize(b/vec2(1.6,.8)+vec2(.001));vec2 k=b+d*pow(l,1.2)*vec2(1.5,1.7);float y=.38*sin(min(l*3.,1.)*1.57)*(.5+.8*s.y)-3.6*pow(max(l-.3,0.),1.5);vec3 p=o+vec3(k.x,y,k.y);r=s.z*6.28+t*.1*(s.w-.5);
- a=q*smoothstep(0.,.14,l)*(1.-smoothstep(.45,1.,l));vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=px*(1.1+2.6*l)*(.7+.6*s.y)/-v.z;}`,{q:{value:0},o:{value:V3(0,3,0)}});vapor.renderOrder=12;
+ a=q*smoothstep(0.,.14,l)*(1.-smoothstep(.45,1.,l));vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=px*(1.1+2.6*l)*(.7+.6*s.y)/-v.z;}`,{q:{value:0},o:{value:V3(0,3,0)}});v.renderOrder=12;return v},vapor=bafo(),fumo=bafo();
 const poeira=pts(90,puf('.93,.74,.62'),`attribute vec4 s;uniform float px,e;varying float a;varying float r;void main(){float l=clamp(e/(.7+.5*s.x),0.,1.);float g=s.y*6.283;vec2 d=vec2(cos(g),sin(g));vec2 b=d*vec2(2.05,1.25)/max(abs(d.x),abs(d.y));vec3 p=vec3(b.x+d.x*(1.-pow(1.-l,3.))*(1.+1.6*s.z),.12+.45*s.w*l,b.y+d.y*(1.-pow(1.-l,3.))*(1.+1.6*s.z));r=g;
  a=.34*smoothstep(0.,.05,l)*(1.-l);vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=px*(.6+1.7*l)/-v.z;}`,{e:{value:9}});poeira.renderOrder=12;
 const po=pts(46,`varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,.55,.42,a*smoothstep(.5,.36,d));}`,
@@ -214,7 +226,7 @@ let W=1920,H=1080,p=0,de=0,alvo=0,t0=-1,dur=1,agora=0,dy=0,dx=0,vy=0,vx=0,pega=f
  /* visão geral (a abertura do slide): cap é o alvo, kq mistura a câmera, kc a altura da tampa */
  cap=0,kq=0,kq0=0,kc=0,kc0=0,semTopo=false,cAnt={h:8.3,cy:3.05,g:33,e:14,p:0,x:0},cAg={...cAnt},
  /* etapa escolhida (a declaração e o pronto para envio usam a mesma caixa fechada); fo aproxima a câmera da tampa, bo põe a bolsa */
- passo=0,fo=0,fo0=0,bo=0,bo0=0;
+ passo=0,duo=0,fo=0,fo0=0,bo=0,bo0=0;
 const POSI=[0,1,2,3,4,5,5],DECL=5,FIM=6,DOC={h:10.6,cy:3.02,g:27,e:27,get x(){return window.__cel?.pe?0:-116}};
 const k=(a,b)=>suave((p-a)/(b-a));
 /* p, altura visível, alvo y, giro, elevação */
@@ -240,6 +252,9 @@ function posa(dt){
  SA.g.position.set(lerp(.8,.86,b)-.78*c,by+3.0*b,.35*b);SB.g.position.set(lerp(-.8,-1.06,b)-1.47*c,by+3.0*b-.35*c,-.25*b-1.1*c);
  SA.g.rotation.y=-.10*b*(1-c);SB.g.rotation.y=.16*b;SA.poe(a(3.15,3.95,4,4.24));SA.forma(b,a(3.02,3.4,4.14,4.3));SB.forma(b,0);
  const g=a(1.35,2,4.1,4.45);frio.intensity=5*g;fundo.material.uniforms.g.value=.75*g*(1-.5*c);vapor.material.uniforms.q.value=.19*g*(1-.6*a(2.6,3.2,4.05,4.3));vapor.visible=vapor.material.uniforms.q.value>.008;vapor.material.uniforms.o.value.set(0,isopor.position.y+2.95,0);
+ /* gelo seco: a caixa chega aberta; a tampa e os blocos sobem no fim */
+ duo=calmo.matches?+(passo===2&&!cap):segue(duo,passo===2&&!cap&&p>1.35?1:0,dt/1.15);seco.visible=duo>.002;fumo.visible=duo>.4;
+ if(seco.visible){const q=suave((duo-.4)/.6);secoTampa.position.set(-1.25*q,2.845+.5*(1-q)+2.5*q,-1.5*q);secoTampa.rotation.set(-.24*q,0,.22*q);for(const{l,m}of blocos){m.position.set(l*.8+l*.06*q,2.62+(l>0?1.02:1.36)*q,.25*q);m.rotation.set(rad(58)*q,l*-.16*q,l*-.12*q)}fumo.material.uniforms.q.value=.34*suave((duo-.4)/.5)}
  /* ensaio: sobe, cai, quica e recebe duas caixas em cima; ao sair, a pilha sobe e some do quadro */
  const s=ativo?ens:-1,qy=queda(s);emp=segue(emp,s<0?0:clamp((s-T2-.75)/1.15,0,1),dt/.9);pq=pq.map((v,i)=>segue(v,s<0?0:clamp((s-T2-.55-i*.55)/.85,0,1),dt/.5));
  treme=s>T2&&s<T2+.5?Math.exp(-(s-T2)*9)*sin((s-T2)*70)*.07:0;
@@ -254,14 +269,15 @@ function posa(dt){
    AJ reenquadra cada etapa para deixar livre a fileira de botões no alto e a linha no rodapé: [escala, deslocamento em px]. */
 const centro=V3(0,0,0),EIXO=207,aj=([h,cy],[f,A])=>{const K=1080/(h*.97);return[h/f,cy+(A-540*(1-f)-36.7*f)/(K*f)]};
 const AJ=[[.92,56],[.92,36],[.92,81],[1,0],[1,7],[.95,30],[.92,56]];CAM.forEach((c,i)=>{[c[1],c[2]]=aj([c[1],c[2]],AJ[i])});
-const PILHA=aj([14.4,5.6],[.958,44]),GERAL=aj([14.7,5.85],[.895,103]);
+const PILHA=aj([14.4,5.6],[.958,44]),GERAL=aj([14.7,5.85],[.895,103]),DUO={d:5.15,h:11.35,cy:6.35,x:123};      // as duas caixas: distância, altura visível, altura do alvo e deslocamento em px
 function mira(t,dt){const vai=calmo.matches?0:sin((t-nasce)*.32)*3.5,z=suave(emp);mist=max(0,mist-dt/1.1);const w=suave(mist);cAg={h:lerp(lerp(lerp(curva(1),PILHA[0],z),DOC.h,fo),cAnt.h,w),cy:lerp(lerp(lerp(curva(2),PILHA[1],z),DOC.cy,fo),cAnt.cy,w),g:lerp(lerp(curva(3),DOC.g,fo),cAnt.g,w),e:lerp(lerp(curva(4),DOC.e,fo),cAnt.e,w),p:lerp(p,cAnt.p,w),x:lerp(lerp(W*.022*suave((p-4.3)/.7),DOC.x,fo),cAnt.x,w)};
- const g=rad(cAg.g+vai)+dy,e=clamp(rad(cAg.e)+dx,rad(-2),rad(70)),h=lerp(cAg.h,GERAL[0],kq)*.97*H/1080,cy=lerp(cAg.cy,GERAL[1],kq);
+ const g=rad(cAg.g+vai)+dy,e=clamp(rad(cAg.e)+dx,rad(-2),rad(70)),dq=suave(duo),h=lerp(lerp(cAg.h,GERAL[0],kq),DUO.h,dq)*.97*H/1080,cy=lerp(lerp(cAg.cy,GERAL[1],kq),DUO.cy,dq);
  centro.set(0,cy+treme,0);
+ const dd=suave(duo),lx=cos(g),lz=-sin(g),ld=DUO.d+8*(1-dd);seco.position.set(lx*ld,0,lz*ld);fumo.material.uniforms.o.value.set(lx*ld,secoIso.position.y+2.95,lz*ld);centro.x=lx*DUO.d/2*dd;centro.z=lz*DUO.d/2*dd;      // sempre ao lado, seja qual for o giro
  const d=h/(2*Math.tan(rad(14)));cam.position.set(sin(g)*cos(e),sin(e),cos(g)*cos(e)).multiplyScalar(d).add(centro);cam.lookAt(centro);
  cam.near=max(1,d-14);cam.far=d+30;cena.fog.near=d+2.5;cena.fog.far=d+18;
- chave.position.set(-6.5,cy+9,8);chave.target.position.set(.4,cy-.6,0);contra.position.set(7,cy+4,-8);contra.target.position.copy(chave.target.position);po.material.uniforms.oy.value=cy;chao.visible=nivel<2&&cy<6.35;
- cam.setViewOffset(W,H,-EIXO-cAg.x,0,W,H);cam.updateMatrixWorld()}      // na etapa Pronto para envio a caixa fica um pouco à direita, longe da frase
+ chave.position.set(centro.x-6.5,cy+9,centro.z+8);chave.target.position.set(centro.x+.4,cy-.6,centro.z);contra.position.set(centro.x+7,cy+4,centro.z-8);contra.target.position.copy(chave.target.position);po.material.uniforms.oy.value=cy;chao.visible=nivel<2&&cy<6.35;
+ cam.setViewOffset(W,H,-EIXO-lerp(cAg.x,DUO.x,dq),0,W,H);cam.updateMatrixWorld()}      // na etapa Pronto para envio a caixa fica um pouco à direita, longe da frase
 
 /* ---------- comandos ---------- */
 const CUSTO=[1.9,2.1,1.6,1.8,2.6],TETO=[2,1.5,1.2,1];
@@ -269,12 +285,12 @@ function parte(i,ja,ritmo){de=p;alvo=i;kq0=kq;kc0=kc;fo0=fo;bo0=bo;ens=-1;ativo=
 function refaz(){if(ativo&&ens>1)ens=-.6}
 function ir(i,ja,ritmo=1){passo=clamp(i,0,FIM);i=POSI[passo];const doFim=ativo,igual=!ja&&!cap&&(alvo===5&&i===0&&p>4.97||alvo===0&&i===5&&p<.03);cap=0;semTopo=false;
  if(igual){cAnt={...cAg};mist=1;p=i}dur=parte(i,ja,ritmo);if(igual)dur=.001;if(alvo===5&&de===5&&!ja)dur=.95;                       // fechada e ensaiada são a mesma caixa: vai direto, só a câmera caminha
- t0=agora+(doFim&&!igual&&!calmo.matches&&!ja?.38:0);vy=vx=0;if(ja){p=i;kq=kq0=kc=kc0=0;fo=fo0=passo===DECL?1:0;bo=bo0=passo>=DECL?1:0;dy=dx=0;mist=0}}
+ t0=agora+(doFim&&!igual&&!calmo.matches&&!ja?.38:0);vy=vx=0;if(ja){p=i;duo=+(passo===2);kq=kq0=kc=kc0=0;fo=fo0=passo===DECL?1:0;bo=bo0=passo>=DECL?1:0;dy=dx=0;mist=0}}
 function geral(ja,ritmo=1){passo=0;semTopo=p<1.4;cap=1;dur=parte(3,ja,ritmo);t0=agora;vy=vx=0;if(ja){p=3;kq=kq0=kc=kc0=1;dy=dx=0}}
 const sonda=new THREE.Raycaster(),alvoRaio=V2(9,9),tmp=V3(0,0,0),mt=new THREE.Matrix4();sonda.layers.enableAll();
-function toca(x,y){alvoRaio.set((x+medida.sx)/W*2-1,1-(y+medida.sy)/H*2);sonda.setFromCamera(alvoRaio,cam);const q=sonda.intersectObjects([caixa,isopor,SA.saco,SB.saco],true).find(o=>o.object.userData.passo&&o.object.visible&&(isopor.visible||o.object.parent===caixa||o.object.parent.parent===caixa));return q?q.object.userData.passo:0}
+function toca(x,y){alvoRaio.set((x+medida.sx)/W*2-1,1-(y+medida.sy)/H*2);sonda.setFromCamera(alvoRaio,cam);const q=sonda.intersectObjects([caixa,isopor,SA.saco,SB.saco,...(duo>.5?[seco]:[])],true).find(o=>o.object.userData.passo&&o.object.visible&&(isopor.visible||o.object.parent===caixa||o.object.parent.parent===caixa));return q?q.object.userData.passo:0}
 let sono=false;function mede(){if(sono)return;W=1920+2*medida.sx;H=1080+2*medida.sy;R.setPixelRatio(min(devicePixelRatio||1,TETO[nivel])*medida.s);R.setSize(W,H,false);cam.aspect=W/H;fundo.material.uniforms.a.value=W/1080;fundo.material.uniforms.c.value.set((1171+medida.sx)/W,.55);
- const px=H*R.getPixelRatio();vapor.material.uniforms.px.value=poeira.material.uniforms.px.value=px*1.05;po.material.uniforms.px.value=px*2}
+ const px=H*R.getPixelRatio();vapor.material.uniforms.px.value=fumo.material.uniforms.px.value=poeira.material.uniforms.px.value=px*1.05;po.material.uniforms.px.value=px*2}
 let soma2=0,cont=0;
 function quadro(t,dt,pula){agora=t;if(!ligado)return;if(nasce<0)nasce=t;
  /* aparelho lento: baixa a resolução interna em degraus e, no terceiro, tira o reflexo */
@@ -283,7 +299,7 @@ function quadro(t,dt,pula){agora=t;if(!ligado)return;if(nasce<0)nasce=t;
  kc=cap?max(kc0,suave(u*1.8)):alvo<=2?min(kc0,clamp((p-2)/.3,0,1)):kc0*(1-suave(u*1.4));
  if(passo===FIM&&u>=1){if(!ativo){ativo=true;ens=calmo.matches?9:0}else ens+=dt}
  if(!pega){dy+=vy*k60;dx+=vx*k60;vy*=.94**k60;vx*=.9**k60;const s=u<1?1-Math.exp(-dt*3.2):0;dy=lerp(dy,Math.round(dy/(PI*2))*PI*2,s);dx=lerp(dx,0,s)}
- posa(dt);mira(t,dt);vapor.material.uniforms.t.value=po.material.uniforms.t.value=calmo.matches?7:t%600+20;
+ posa(dt);mira(t,dt);vapor.material.uniforms.t.value=fumo.material.uniforms.t.value=po.material.uniforms.t.value=calmo.matches?7:t%600+20;
  {const d=o=>o.g.getWorldPosition(tmp).distanceToSquared(cam.position),v=d(SA)<d(SB);SA.ordem(v?8:4);SB.ordem(v?4:8)}
  if(!pula)R.render(cena,cam)}
 /* escondida atrás do filme do embarque, a caixa devolve a memória de vídeo (tela, reflexos e sombra): desenha uma vez em 8x8, com tudo à vista, para encolher também o que o three guarda por dentro. Ao voltar, retoma o tamanho antes de aparecer */
@@ -293,6 +309,6 @@ mede();for(const q of[3,0]){p=q;posa(.016);mira(0,.016);await R.compileAsync(cen
 el.append(tela);
 return{ir,geral,repete:refaz,quadro,mede,dorme,toca,pecas:{caixa},liga(){ligado=true;nasce=-1;soma2=cont=0;mede()},desliga(){ligado=false;pega=false;vy=vx=0},descarta(){ligado=false;const joga=v=>{if(v?.isTexture){v.dispose();const i=v.image;if(i?.getContext)i.width=i.height=0}};cena.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){for(const k in m)joga(m[k]);for(const k in m.uniforms||{})joga(m.uniforms[k].value);m.dispose()}o.dispose?.()});cena.environment?.dispose();chave.shadow.map?.dispose();R.dispose();R.forceContextLoss();tela.width=tela.height=0;tela.remove()},
  pega(){pega=true;vy=vx=0},gira(mx,my){vy=-mx*.0062;vx=my*.0042;dy+=vy;dx+=vx},solta(){pega=false},
- get chegou(){return abs(p-alvo)<.03&&abs(kq-cap)<.03&&(passo!==FIM||emp>.9)},get defrente(){return cos(dy)>.45},get empilhou(){return passo===FIM&&emp>=1},get lendo(){return passo===DECL&&fo>.9},get p(){return p},
+ get chegou(){return abs(duo-(passo===2&&!cap?1:0))<.03&&abs(p-alvo)<.03&&abs(kq-cap)<.03&&(passo!==FIM||emp>.9)},get defrente(){return cos(dy)>.45},get empilhou(){return passo===FIM&&emp>=1},get lendo(){return passo===DECL&&fo>.9},get p(){return p},
  ancora(n){if(n==='tubo'){SA.t[1].getMatrixAt((TZ-1)*TX+TX-1,mt);tmp.setFromMatrixPosition(mt);tmp.y+=.55;tmp.x+=.06;SA.g.updateWorldMatrix(true,false);SA.g.localToWorld(tmp)}else marca[n].getWorldPosition(tmp);tmp.project(cam);return{x:(tmp.x+1)/2*W-medida.sx,y:(1-tmp.y)/2*H-medida.sy}},tela}
 }

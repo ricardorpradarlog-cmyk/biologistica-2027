@@ -23,6 +23,8 @@ export const CSS=`
  .marcas p{position:absolute;left:0;top:0;font-size:25px;line-height:1.3;color:var(--LU2)}
  .marcas p b{display:block;color:var(--LU);font-weight:650;font-size:28px}
  .marcas.geral p{font-size:27px}.marcas.geral p b{font-size:34px;font-stretch:115%;letter-spacing:-.03em;line-height:1.2;margin-bottom:.1em}.marcas.geral p:first-of-type b{color:var(--AM)}
+ /* legenda embaixo de cada peça, sem linha */
+ .marcas.sob p{padding:12px 16px 14px;border-radius:8px;background:rgba(20,4,10,.8);text-align:center;font-size:24px}.marcas.sob p b{font-size:32px;font-stretch:112%;letter-spacing:-.025em;line-height:1.2;color:var(--AM)}
  .corte{font-size:24px;line-height:1.3;color:var(--AP);text-align:right}`;
 /* op: {importa, passos[{nome,h,p,m}], geral{m}, titulo, frase, larg{etapa,geral}, lim(n,geral), reserva, espera, ultima}. ultima: última etapa que usa o modelo; as seguintes são mostradas pela própria tela */
 export function etapas(op){const N=op.passos.length,U=op.ultima??N-1;return{op,
@@ -32,8 +34,8 @@ export function etapas(op){const N=op.passos.length,U=op.ultima??N-1;return{op,
   c.nav=c.$('.etapas');c.nav.innerHTML='<i></i>'+op.passos.map((s,i)=>`<button type="button" data-i="${i}">${s.nome}</button>`).join('');c.bts=[...c.nav.querySelectorAll('button')];c.risca=c.nav.firstChild;
   c.fala=c.$('.fala');c.h=c.fala.querySelector('h2');c.p=c.fala.querySelector('p');c.marcas=c.$('.marcas');c.fio=c.marcas.querySelector('svg');c.rot=[];c.geral=false;
   /* rótulos de uma etapa: nome em destaque, frase curta e a linha até a peça */
-  c.rotula=()=>{const m=(c.geral?op.geral:op.passos[c.n]).m||[];c.marcas.querySelectorAll('p').forEach(e=>e.remove());c.fio.innerHTML='';c.marcas.classList.toggle('geral',c.geral);const w=c.geral?op.larg.geral:op.larg.etapa;
-   c.rot=m.map(([a,b,q])=>{const e=document.createElement('p');e.style.width=w+'px';e.innerHTML=`<b></b>`;e.firstChild.textContent=a;e.append(b);c.marcas.append(e);const l=document.createElementNS(NS,'line'),o=document.createElementNS(NS,'circle');o.setAttribute('r',6);if(q)c.fio.append(l,o);return{e,l,o,q,h:e.offsetHeight}});c.rw=w;c.vis=0;G.set(c.marcas,{autoAlpha:0})};
+  c.rotula=()=>{const m=(c.geral?op.geral:op.passos[c.n]).m||[];c.marcas.querySelectorAll('p').forEach(e=>e.remove());c.fio.innerHTML='';c.marcas.classList.toggle('geral',c.geral);const sob=c.sob=c.geral?0:op.passos[c.n].sob||0;c.marcas.classList.toggle('sob',!!sob);const w=c.geral?op.larg.geral:sob?sob.w:op.larg.etapa;
+   c.rot=m.map(([a,b,q])=>{const e=document.createElement('p');e.style.width=w+'px';e.innerHTML=`<b></b>`;e.firstChild.textContent=a;e.append(b);c.marcas.append(e);const l=document.createElementNS(NS,'line'),o=document.createElementNS(NS,'circle');o.setAttribute('r',6);if(q&&!sob)c.fio.append(l,o);return{e,l,o,q,h:e.offsetHeight}});c.rw=w;c.vis=0;G.set(c.marcas,{autoAlpha:0})};
   c.escreve=(h,p,ja)=>{const a=[c.h,c.p],f=()=>{c.h.innerHTML=h;c.p.innerHTML=p;c.fala.classList.toggle('etapa',c.n>0);op.texto?.(c,c.n);c.rotula()};G.killTweensOf(a);c.tt?.kill();if(ja||calmo.matches){f();G.set(a,{autoAlpha:1,y:0});return}
    c.tt=G.timeline().to(a,{autoAlpha:0,y:10,duration:.2,ease:'power1.out'}).add(f).fromTo(a,{autoAlpha:0,y:20},{autoAlpha:1,y:0,duration:.6,stagger:.07,ease:'sai'})};
   const marca=(i,ja)=>{c.bts.forEach((b,j)=>j===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));const b=c.bts[Math.max(0,i)];G.to(c.risca,{x:b.offsetLeft+12,scaleX:(b.offsetWidth-24)/100,opacity:i<0?0:1,duration:ja||calmo.matches?0:.45,ease:'passa',overwrite:true})};
@@ -58,7 +60,7 @@ export function etapas(op){const N=op.passos.length,U=op.ultima??N-1;return{op,
  passo(c,n,{ja}){c.vaPara(n,ja)},
  quadro(c,t,dt){const m=c.m;if(c.n>U){c.sono=(c.sono||0)+dt;if(c.sono>1.2)m?.dorme?.(true);op.quadro?.(c,t,dt);return}c.sono=0;if(!m)return;m.dorme?.(false);const pula=!!window.motor.pula;m.quadro(t,dt,pula);op.quadro?.(c,t,dt);
   const on=m.chegou&&m.defrente&&c.rot.length>0&&!c.tt?.isActive()?1:0;if(on!==c.vis){c.vis=on;c.faz(()=>{G.to(c.marcas,{autoAlpha:on,duration:on?.35:.18,ease:'none',overwrite:true})})}
-  if(!on||pula)return;const X=1848-c.rw,L=c.rot.map((q,i)=>{const a=q.q?m.ancora(q.q):{x:0,y:1080+i};return{q,ax:a.x,ay:a.y,y:0}}).sort((a,b)=>a.ay-b.ay);let pr=142;
+  if(!on||pula)return;if(c.sob){for(const o of c.rot)o.e.style.transform=`translate(${(m.ancora(o.q).x-c.sob.w/2).toFixed(1)}px,${c.sob.y}px)`;return}const X=1848-c.rw,L=c.rot.map((q,i)=>{const a=q.q?m.ancora(q.q):{x:0,y:1080+i};return{q,ax:a.x,ay:a.y,y:0}}).sort((a,b)=>a.ay-b.ay);let pr=142;
   for(const o of L){o.y=o.q.q?Math.max(pr,o.ay-o.q.h*.5):pr;pr=o.y+o.q.h+27}
   for(let i=L.length-1,fim=op.lim(c.n,c.geral);i>=0;i--){const o=L[i];o.y=Math.min(o.y,fim-o.q.h);fim=o.y-27}
   for(const{q,ax,ay,y}of L){q.e.style.transform=`translate(${X}px,${y.toFixed(1)}px)`;if(!q.q)continue;const lx=X-21,ly=y+q.h*.27;for(const[k,v]of[['x1',ax],['y1',ay],['x2',lx],['y2',ly]])q.l.setAttribute(k,v.toFixed(1));q.o.setAttribute('cx',ax.toFixed(1));q.o.setAttribute('cy',ay.toFixed(1))}},
