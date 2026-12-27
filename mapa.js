@@ -1,7 +1,7 @@
 /* mapa.js: o mapa da viagem. A câmera sobe e mostra todas as telas na mesma estrada; escolha uma e ela desce. */
 import {G,palco,vai,cenas,atualId,calmo,medida,toque} from './motor.js';
 import {mini} from './publico.js';
-const CURTO={pesquisa:'Pesquisa',unidades:'Unidades',lacre:'Do lacre à assinatura',licencas:'Embalagens',respostas:'Seis perguntas',documentos:'Documentos',atestados:'Atestados'};
+const CURTO={hemocentros:'Bancos de sangue',pesquisa:'Pesquisa',unidades:'Unidades',lacre:'Do lacre à assinatura',licencas:'Embalagens',respostas:'Seis perguntas',documentos:'Documentos',atestados:'Atestados'};
 const COL=6,PX=292,PY=238,X0=104,Y0=70,LW=252,LH=142,FIO=LH+20;      // miniaturas e estrada
 let el,ruas,van,comp=[],aberto=false,foco=0,tl;
 const pos=i=>{const l=Math.floor(i/COL),c=i%COL,k=l%2?COL-1-c:c;return{l,k,x:X0+k*PX,y:Y0+l*PY}};
