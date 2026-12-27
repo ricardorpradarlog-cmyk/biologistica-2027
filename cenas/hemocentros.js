@@ -1,9 +1,11 @@
 /* hemocentros: a capa é a bolsa que balança (arraste e solte: pêndulo com massa, o líquido procura o nível e a luz de trás bate junto com o bioritmo da linha).
-   Depois vêm as etapas em 3D (modelos/sangue.js): doação, sorologia, fracionamento, o acondicionamento de cada componente e a entrega.
+   Depois vêm as etapas em 3D (modelos/sangue.js): doação, sorologia, fracionamento e o acondicionamento de cada componente.
+   O transporte das amostras e a entrega são percursos da Fiorino (modelos/rota.js).
    Faixas de temperatura, testes e documento de envio: Portaria GM/MS 11.685/2026. Cargas das caixas: qualificações térmicas da Biologística. */
 import {cena,G,medida,lim,calmo} from '../motor.js';
 import {Foto} from '../foto.js';
 import {etapas,CSS} from '../modelos/etapas.js';
+import {Rota,CSS_ROTA} from '../modelos/rota.js';
 const PX=1287,PY=76,PROF=.62;                       // ponto de giro na foto (px) e profundidade da bolsa
 const NX=.6701,NY=240,MEIA=186.5;                   // superfície do sangue: centro (0 a 1), altura e meia largura (px)
 /* três faixas empilhadas [altura, alcance, peso]: a linha do sangue inclina reta e a solda da bolsa não entorta */
@@ -45,26 +47,29 @@ const E=etapas({
   passos:[{nome:'Hemocentros',m:[]},
    {nome:'Doação',h:'Uma doação:<br>bolsa e tubos.',p:'Na coleta saem a bolsa de sangue total e as amostras do mesmo doador, com a mesma identificação.',m:[['Sangue total','a 22 °C se for gerar plaquetas, ou de 1 a 10 °C; até 18 horas até o processamento','d1'],['Amostras','tubos que seguem para os exames','d2']]},
    {nome:'Sorologia',h:'Antes de tudo,<br>os exames.',p:'As amostras vão ao laboratório. O sangue só chega ao paciente com resultado não reagente.',sob:{w:290,y:768},m:[['Amostras','identificadas com o número da bolsa','s1'],['UN 3373','embalagem tripla em caixa térmica, na temperatura do exame','s2']]},
+   {nome:'Transporte',h:'Da coleta<br>ao laboratório.',p:'As amostras seguem identificadas, em embalagem tripla dentro da caixa térmica. O resultado libera a bolsa.',m:[]},
    {nome:'Separação',h:'Uma doação,<br>vários destinos.',p:'A centrífuga separa o sangue. O plasma também dá origem ao crioprecipitado e aos hemoderivados.',sob:{w:300,y:802},m:[['Hemácias','concentrado de hemácias (CH): repõe os glóbulos vermelhos','f1'],['Plaquetas','concentrado de plaquetas: ajuda a estancar sangramentos','f2'],['Plasma','fresco congelado e crioprecipitado: fatores de coagulação','f3']]},
-   {nome:'Hemácias',h:'Hemácias:<br>1 a 10 °C.',p:'Caixa de 17 litros com gelo reciclável em cima e embaixo, separado das bolsas por mantas.',m:[['Gelo reciclável','6 placas de 500 ml: 3 embaixo e 3 em cima','h1'],['Mantas','evitam o contato da bolsa com o gelo','h2'],['Bolsas','em saco transparente lacrado','h3'],['Caixa de 17 litros','térmica; até 24 horas de transporte','h4']]},
+   {nome:'Hemácias',h:'Hemácias:<br>1 a 10 °C.',p:'Gelo no fundo, separador, bolsas, outro separador e mais gelo por cima. A caixa é fechada e lacrada.',m:[['Gelo reciclável','placas de 1000 ml, no fundo e por cima das bolsas','h1'],['Separadores','placas vazadas entre o gelo e as bolsas','h2'],['Bolsas','de 1 a 10 por caixa','h3'],['Registrador','temperatura lida a cada 10 minutos na qualificação','h5'],['Caixa térmica','28,3 litros, identificada na tampa','h4']]},
    {nome:'Plaquetas',h:'Plaquetas:<br>20 a 24 °C.',p:'Não vão no frio. A caixa isola do calor de fora, e as bolsas são agitadas antes do uso.',m:[['Caixa térmica','segura a temperatura ambiente controlada','p3'],['Bolsas','em saco transparente lacrado','p1'],['Sem gelo','as plaquetas seguem sem elemento refrigerante','p2']]},
    {nome:'Plasma',h:'Plasma e crio:<br>congelados.',p:'Caixa de 45 litros com gelo seco embaixo e em cima das bolsas, separado por mantas.',m:[['Gelo seco','20 kg: 10 embaixo e 10 em cima','c1'],['Bolsas congeladas','a -20 °C ou menos','c2'],['Caixa de 45 litros','identificada com classe 9, UN 1845; até 24 horas','c3']]},
    {nome:'Entrega',h:'Até o hemonúcleo<br>e o hospital.',p:'Cada envio segue com documento, conferência visual na saída e na chegada e equipe orientada.',m:[]}],
-  larg:{etapa:340,geral:340},lim:()=>890,escurece:[2,3,4,6],espera:'',reserva:'',
-  muda(c,n,ja){capa(c,!n,ja);papel(c,'triagem',n===2,ja);papel(c,'envio',n===7,ja)},
-  zera(c){capa(c,true,true);papel(c,'triagem',false,true);papel(c,'envio',false,true)}
+  larg:{etapa:340,geral:340},lim:()=>890,escurece:[2,4,5,7],espera:'',reserva:'',
+  muda(c,n,ja){capa(c,!n,ja);papel(c,'triagem',n===2,ja);papel(c,'envio',n===8,ja);c.rota.mostra(n===3?'lab':n===8?'entrega':null,ja)},
+  repete(c,n){if(n===3||n===8)c.rota.repete()},
+  zera(c){capa(c,true,true);papel(c,'triagem',false,true);papel(c,'envio',false,true);c.rota.mostra(null,true)}
 });
 
-cena({id:'hemocentros',nome:'Hemocentros',passos:7,
+cena({id:'hemocentros',nome:'Hemocentros',passos:8,
  fundo:`<div class="veu"></div><div class="base"></div><button class="bolsa" type="button" aria-label="Balançar a bolsa de sangue"></button>`,
  html:`<div class="a marcas"><svg aria-hidden="true"></svg></div>
   <div class="a fala" style="left:72px;top:150px;width:1060px" aria-live="polite"><h2 style="font-size:112px"></h2><p style="margin-left:4px"></p></div>
   <div class="a so0" style="left:0;top:0;width:0;height:0"><p class="a cond" style="left:76px;top:578px;width:780px;font-size:30px;color:var(--LU2)"><b>Condição definida por volume.</b> O que sai da faixa vira ocorrência para a Qualidade.</p></div>
+  <div class="a rota3" aria-hidden="true"></div>
   <div class="a papel triagem" style="left:1400px;top:150px;width:448px"><h3>Triagem do doador</h3><small>Exames obrigatórios a cada doação. Exemplo.</small><ul>${TESTES.map(t=>`<li><span>${t}</span><b>não reagente</b></li>`).join('')}</ul><small>Portaria GM/MS 11.685/2026</small></div>
-  <div class="a papel envio" style="left:1400px;top:190px;width:448px"><h3>Documento de envio</h3><small>O que acompanha cada remessa.</small><ul>${ENVIO.map(t=>`<li><span>${t}</span></li>`).join('')}</ul><small>Portaria GM/MS 11.685/2026</small></div>
+  <div class="a papel envio" style="left:1400px;top:140px;width:448px"><h3>Documento de envio</h3><small>O que acompanha cada remessa.</small><ul>${ENVIO.map(t=>`<li><span>${t}</span></li>`).join('')}</ul><small>Portaria GM/MS 11.685/2026</small></div>
   <div class="a so0 logos" style="left:0;top:0;width:0;height:0">${LOGOS}</div>
-  <nav class="a etapas" style="left:72px;top:54px;width:990px;height:52px" aria-label="Etapas do sangue doado"></nav>`,
- css:CSS+`.palco3d{--foco3d:1160px}.veu,.base{position:absolute;pointer-events:none}.ln-mask+.ln-mask{margin-top:-.34em}
+  <nav class="a etapas" style="left:72px;top:54px;width:1080px;height:52px" aria-label="Etapas do sangue doado"></nav>`,
+ css:CSS+CSS_ROTA+`.palco3d{--foco3d:1160px}.veu,.base{position:absolute;pointer-events:none}.ln-mask+.ln-mask{margin-top:-.34em}
   .veu{left:0;top:0;width:1200px;height:1080px;background:linear-gradient(90deg,rgba(46,7,17,.82),rgba(46,7,17,0))}
   .base{left:0;top:560px;width:1920px;height:520px;background:linear-gradient(180deg,rgba(46,7,17,0),rgba(46,7,17,.92) 60%)}
   .bolsa{position:absolute;left:1062px;top:60px;width:450px;height:706px;transform-origin:${PX-1062}px ${PY-60}px}
@@ -73,9 +78,11 @@ cena({id:'hemocentros',nome:'Hemocentros',passos:7,
   .papel{visibility:hidden;padding:26px 28px 22px;border-radius:6px;background:linear-gradient(158deg,#FFFEFB,#F9F3E7);color:var(--NO);box-shadow:0 34px 70px rgba(10,0,3,.55);pointer-events:none!important}
   .papel h3{font-size:36px;line-height:1.15}.papel small{display:block;font-size:19px;color:var(--CZ);margin-top:6px}.papel ul{list-style:none;margin:16px 0 12px;padding:0}
   .papel li{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:62px;border-top:1.5px solid rgba(46,7,17,.18);font-size:25px;line-height:1.25}.papel li b{font-size:21px;color:#1d7a46;white-space:nowrap}
+  .envio{padding:20px 28px 10px}.envio ul{margin:10px 0 8px}.envio li{min-height:47px;font-size:22px}
   .etapas button{padding:0 4px;font-size:22px}`,
  ...E,
  monta(c){
+  c.rota=Rota(c.$('.rota3'));
   c.f=new Foto(c,{img:'img/sangue.webp',alt:'Bolsa de sangue iluminada sobre as nuvens',forca:30,foco:.35,agua:[.86,.0014,60,.6],bal:[PX/1920,PY/1080,.34,.70],liq:[...FAIXAS,[NY,52,0]].map(([y,s])=>({x:NX,y:y/1080,w:MEIA/1920,s:s/1080,tilt:0,onda:0})),luz:[NX,.425,0,.40],luzC:[1,.72,.42]});
   /* a: ângulo da bolsa; v: velocidade; e: quanto o nível foge da horizontal; on: marola; luz: força da batida; ja: tempo desde o gesto */
   c.b={};c.hit=c.$('.bolsa');c.oy=70;
@@ -91,5 +98,6 @@ cena({id:'hemocentros',nome:'Hemocentros',passos:7,
  entra(c,o){const{dir}=o;Object.assign(c.b,{a:-.05*dir,v:.5*dir,e:0,ev:0,on:0,luz:.75,ja:9,mao:false,foi:false,alvo:0});if(calmo.matches)Object.assign(c.b,{a:0,v:0});
   const tl=E.entra(c,o),cheia=medida.cobre>1.1;if(!o.passo)c.dica('Arraste a bolsa',cheia?566:1592,cheia?648:392,{espera:2.2});
   return tl.add(c.chega('.cond',{y:26}),.24).add(c.chega('.clientes',{y:34,dur:.85}),.34)},
- quadro(c,t,dt){if(!c.n)pendulo(c,t,dt);E.quadro(c,t,dt)}
+ quadro(c,t,dt){if(!c.n)pendulo(c,t,dt);c.rota.quadro(dt);E.quadro(c,t,dt)},
+ fim(c){c.rota?.mata();c.rota=null;E.fim(c)}
 });
