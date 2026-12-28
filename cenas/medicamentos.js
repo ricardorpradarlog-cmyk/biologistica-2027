@@ -32,9 +32,9 @@ cena({id:'medicamentos',nome:'Medicamentos',
  html:`<h2 class="a" style="left:72px;top:96px;width:1060px;font-size:112px">Cada lote<br>na sua faixa.</h2>
   <p class="a ap luzes" style="left:76px;top:356px;width:790px;font-size:34px">Medicamentos em temperatura <em>ambiente</em>, <em>refrigerados</em> e <em>congelados</em>, inclusive os de <em>controle especial</em>.</p>
   <p class="a ap luzes" style="left:76px;top:540px;width:780px;font-size:30px"><b>Temperatura fora da faixa põe o lote em dúvida.</b> A rota é validada e o datalogger registra cada viagem.</p>
-  <div class="a clientes" style="left:72px;top:724px;width:1776px;height:198px"><p style="font-size:26px;font-weight:600;color:var(--LU2)">Como comprovamos</p>
-   <div class="a painel" style="left:0;top:48px;width:1776px;height:150px">
-    <div class="prova"><b>Autorização</b><span>Agência Nacional de Vigilância Sanitária (Anvisa), inclusive para controlados.</span></div>
+  <div class="a clientes" style="left:72px;top:700px;width:1776px;height:222px"><p style="font-size:26px;font-weight:600;color:var(--LU2)">Como comprovamos</p>
+   <div class="a painel" style="left:0;top:48px;width:1776px;height:174px">
+    <div class="prova"><b>Autorização</b><span>Agência Nacional de Vigilância Sanitária (Anvisa), com Autorização Especial (AE) para controlados.</span></div>
     <div class="prova"><b>Validação de transporte</b><span>Gerada pela nossa Responsável Técnica.</span></div>
     <div class="prova"><b>Datalogger</b><span>Temperatura registrada em cada viagem.</span></div></div></div>`,
  css:`.veu,.base{position:absolute;pointer-events:none}.ln-mask+.ln-mask{margin-top:-.34em}em{font-style:normal}

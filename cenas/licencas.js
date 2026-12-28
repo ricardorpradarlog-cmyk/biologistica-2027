@@ -3,7 +3,7 @@
 import {cena,G,calmo} from '../motor.js';
 import {etapas,CSS} from '../modelos/etapas.js';
 const AR=7,MAT=['Material biológico','Vacinas e termolábeis','Bolsas de sangue e hemocomponentes','Embriões, óvulos e sêmen','Medicamentos e hemoderivados','Correlatos'];   // primeira etapa do embarque; materiais na ordem em que sobem
-const LISTA=[['Embalagens homologadas','Para categoria A: UN 2814 e UN 2900',394],['ANVISA','Autorizações de funcionamento: medicamentos e produtos para saúde',503],['ANTT','Registro na Agência Nacional de Transportes Terrestres',647],['Vigilância Sanitária','Alvará sanitário de Santa Luzia/MG, válido até 14/07/2027',791]];
+const LISTA=[['Embalagens homologadas','Para categoria A: UN 2814 e UN 2900',394,110],['ANVISA','Autorização de funcionamento para medicamentos e produtos para saúde. Autorização Especial para controlados.',503,174],['ANTT','Registro na Agência Nacional de Transportes Terrestres',677,138],['Vigilância Sanitária','Alvará sanitário de Santa Luzia/MG, válido até 14/07/2027',815,146]];
 /* declaração de conteúdo: os campos do modelo da Biologística, preenchidos como exemplo, sem dados de ninguém */
 const CX='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M6.500 6.500 17.500 17.500M17.500 6.500 6.500 17.500"/></svg>',CK=(l,k)=>`<span class="cks">${l.map((n,i)=>`<i class="${i===k?'on':''}">${CX}${n}</i>`).join('')}</span>`,DADOS='Nome, endereço e CNPJ ou CPF';
 const FOLHA=`<p class="ca"><span class="lg">Logo do remetente</span><span>Exemplo</span></p>${[['Local e data',''],['Remetente',DADOS],['Destinatário',DADOS]].map(([a,b])=>`<p class="ln3 mq"><b>${a}</b><span>${b}</span></p>`).join('')}
@@ -23,7 +23,7 @@ function noAr(c,on,ja){if(c.ar===on)return;c.ar=on;c.fala.classList.toggle('ar',
 cena({id:'licencas',nome:'Embalagens e licenças',passos:9,
  html:`<div class="a marcas"><svg aria-hidden="true"></svg></div>
   <div class="a fala" style="left:72px;top:126px;width:980px" aria-live="polite"><h2 style="font-size:78px"></h2><p style="margin-left:3px;color:var(--LU2)"></p></div>
-  ${LISTA.map(([a,b,y])=>`<div class="a lado item" style="left:72px;top:${y-6}px;width:640px;height:${b.length>40?146:110}px"><i></i><h3 class="a" style="left:0;top:16px;width:640px;font-size:34px;color:var(--AM)">${a}</h3><p class="a" style="left:2px;top:60px;width:640px;font-size:27px">${b}</p></div>`).join('')}
+  ${LISTA.map(([a,b,y,h])=>`<div class="a lado item" style="left:72px;top:${y-6}px;width:640px;height:${h}px"><i></i><h3 class="a" style="left:0;top:16px;width:640px;font-size:34px;color:var(--AM)">${a}</h3><p class="a" style="left:2px;top:60px;width:640px;font-size:27px">${b}</p></div>`).join('')}
   <div class="a folha" role="img" aria-label="Modelo de declaração de conteúdo da Biologística, preenchido como exemplo: remetente, destinatário, descrição do conteúdo, embalagem, tipo de substância, forma de conservação e responsável técnico">${FOLHA}</div>
   <button class="a bt soltar" type="button" style="right:72px;top:850px;min-height:64px">Soltar de novo</button>
   <ul class="a porao" aria-label="Materiais que a Biologística transporta">${MAT.map(m=>`<li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.500 10.500 16 17 8.500"/></svg>${m}</li>`).join('')}</ul>
