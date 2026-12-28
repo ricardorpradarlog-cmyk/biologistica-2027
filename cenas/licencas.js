@@ -58,7 +58,7 @@ cena({id:'licencas',nome:'Embalagens e licenças',passos:9,
   espera:'<img src="modelos/caixa.webp" alt="" style="left:0;top:0;width:1920px;height:1080px">',
   reserva:'<img src="img/cx3d.webp" alt="Caixa UN 3373 aberta em partes, de dentro para fora: tubo com tampa, embalagem secundária com manta absorvente, isopor com insumo refrigerante e caixa de papelão" style="left:0;top:0;width:1920px;height:1080px;clip-path:inset(0 0 130px 0);-webkit-mask-image:linear-gradient(90deg,transparent 800px,#000 900px);mask-image:linear-gradient(90deg,transparent 800px,#000 900px)">',
   monta(c){c.lados=c.$$('.lado');c.por=c.$('.porao');c.mats=[...c.por.children];c.sol=c.$('.soltar');c.on(c.sol,'click',()=>{c.usou();G.to(c.sol,{autoAlpha:0,duration:.15,overwrite:true});c.solVis=false;c.m?.repete()})},
-  texto(c,n){c.fala.classList.toggle('longa',n>4&&n<AR)},dicaSome:true,
+  texto(c,n){c.fala.classList.toggle('longa',n===2||(n>4&&n<AR))},dicaSome:true,
   toque(c,s,escolhe){c.n===5?0:c.n===6?c.m.repete():escolhe(s===c.n&&!c.geral?s+1:s)},
   repete(c,n){if(n===6)c.m?.repete()},
   muda(c,n,ja){c.solVis=false;G.to(c.sol,{autoAlpha:0,duration:.12,overwrite:true});if(ja||n!==5||c.geral)folha(c,ja&&n===5&&!c.geral,ja);
